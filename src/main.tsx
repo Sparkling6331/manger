@@ -1,0 +1,19 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { HashRouter } from 'react-router-dom'
+import './index.css'
+import App from './App.tsx'
+import { seedIfEmpty } from './seed.ts'
+import { startSync } from './sync/engine.ts'
+import { startUpdateChecks } from './update.ts'
+
+seedIfEmpty().then(startSync).catch(console.error)
+startUpdateChecks()
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <HashRouter>
+      <App />
+    </HashRouter>
+  </StrictMode>,
+)

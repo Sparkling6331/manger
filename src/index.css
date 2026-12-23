@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Bricolage";
+  src: url("./assets/bricolage.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* The gray and green scales are remapped to the Scores palette, and flipped in dark mode. */
+@theme {
+  --font-display: "Bricolage", system-ui, -apple-system, sans-serif;
+  --color-page: #f8f9f4;
+  --color-card: #ffffff;
+  --color-accent: #103d39;
+  --color-accent-edge: #061f1d;
+  --color-on-accent: #ffffff;
+  --color-lime: #ddfa76;
+  --color-lime-edge: #9cbd2f;
+  --color-ink: #103d39;
+
+  --color-gray-50: #f1f5ef;
+  --color-gray-100: #e9eee7;
+  --color-gray-200: #dbe4dc;
+  --color-gray-300: #8a9f98;
+  --color-gray-400: #586f69;
+  --color-gray-500: #4d635d;
+  --color-gray-600: #3d534d;
+  --color-gray-700: #274a45;
+  --color-gray-800: #163936;
+  --color-gray-900: #163936;
+
+  --color-green-50: #eaf4ee;
+  --color-green-100: #d8ecdf;
+  --color-green-300: #86bfa9;
+  --color-green-400: #39a989;
+  --color-green-500: #2c9b7b;
+  --color-green-600: #186c53;
+  --color-green-700: #186c53;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-page: #0c1817;
+    --color-card: #152623;
+    --color-accent: #ddfa76;
+    --color-accent-edge: #9cbd2f;
+    --color-on-accent: #103d39;
+
+    --color-gray-50: #1d322d;
+    --color-gray-100: #233a34;
+    --color-gray-200: #2e4541;
+    --color-gray-300: #78928a;
+    --color-gray-400: #a5bcb4;
+    --color-gray-500: #b4c8c1;
+    --color-gray-600: #c5d6d0;
+    --color-gray-700: #d9e7e1;
+    --color-gray-800: #ecf8eb;
+    --color-gray-900: #ecf8eb;
+
+    --color-green-50: #1d3a31;
+    --color-green-100: #2b473c;
+    --color-green-300: #3f7a66;
+    --color-green-400: #39a989;
+    --color-green-500: #46b896;
+    --color-green-600: #9de7ba;
+    --color-green-700: #9de7ba;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+* { -webkit-tap-highlight-color: transparent; }
+
+html { overflow-x: clip; }
+
+body {
+  background-color: var(--color-page);
+  color: var(--color-gray-800);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  overscroll-behavior: none;
+  overflow-x: clip;
+}
+
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #39a989; outline-offset: 2px; }
+.search-box input:focus-visible { outline: none; }
+
+#root {
+  margin: 0 auto;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+/* ── Animations ────────────────────────────────────────── */
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 20px) scale(0.94); } }
+@keyframes sheet-up { from { transform: translate(-50%, 16%); opacity: 0.6; } }
+@keyframes sheet-pop { from { transform: translate(-50%, -49%) scale(0.97); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ── Component classes ─────────────────────────────────── */
+
+@layer components {
+
+  .card {
+    @apply bg-card rounded-[21px] border border-gray-200/70;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.05);
+  }
+
+  /* Dark green felt, as in Scores */
+  .hero {
+    background: radial-gradient(ellipse at 86% 18%, #2c7565, transparent 60%), #103d39;
+  }
+
+  .field {
+    @apply w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-3 mt-1 text-base;
+    @apply focus:outline-none focus:border-green-500 focus:bg-card transition-colors;
+  }
+
+  /* Raised buttons with a visible edge that sink when pressed. No backdrop-filter: it freezes iOS. */
+  .btn-primary, .btn-lime {
+    @apply py-3.5 rounded-2xl text-base font-bold;
+    transition: transform 0.12s, box-shadow 0.12s;
+    box-shadow: 0 4px 0 var(--edge);
+  }
+  .btn-primary { @apply bg-accent text-on-accent; --edge: var(--color-accent-edge); }
+  .btn-lime { @apply bg-lime text-ink; --edge: var(--color-lime-edge); }
+  .btn-primary:active, .btn-lime:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+
+  .btn-secondary {
+    @apply py-3.5 rounded-2xl border border-gray-200 bg-card text-sm text-gray-600 font-semibold;
+    @apply active:bg-gray-50 active:scale-[0.98] transition-[transform,background-color];
+  }
+
+  .search-box {
+    @apply flex items-center gap-2 flex-1 min-w-0 px-3 rounded-xl bg-gray-50;
+    @apply focus-within:ring-2 focus-within:ring-green-400;
+  }
+
+  .chip {
+    @apply inline-flex items-center justify-center gap-1.5 min-h-9 px-3 rounded-full text-sm font-semibold;
+    @apply bg-green-50 text-green-700 active:bg-green-100;
+  }
+
+  .backdrop {
+    @apply fixed inset-0 z-[55] bg-black/45;
+    animation: fade-in 0.2s ease-out;
+  }
+
+  /* Bottom sheet on mobile → centered modal on desktop */
+  .sheet {
+    @apply fixed z-[60] bg-card flex flex-col overflow-hidden;
+    @apply bottom-0 left-1/2 w-full max-w-[640px];
+    @apply rounded-t-3xl max-h-[92dvh];
+    transform: translate(-50%, 0);
+    box-shadow: 0 -2px 24px rgba(0, 0, 0, 0.12);
+    animation: sheet-up 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    @media (min-width: 640px) {
+      @apply bottom-auto top-1/2 max-w-lg rounded-3xl shadow-xl max-h-[90dvh];
+      transform: translate(-50%, -50%);
+      animation: sheet-pop 0.18s ease-out;
+    }
+  }
+
+  .drag-handle { @apply flex justify-center pt-3 shrink-0 sm:hidden; }
+
+  .section-label { @apply text-xs font-bold text-gray-400 uppercase tracking-wide; }
+
+  .page-title { @apply font-display text-[28px] font-extrabold tracking-tight text-gray-900; }
+
+  .rise > * { animation: rise-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .rise > :nth-child(2) { animation-delay: 45ms; }
+  .rise > :nth-child(3) { animation-delay: 90ms; }
+  .rise > :nth-child(4) { animation-delay: 135ms; }
+  .rise > :nth-child(n+5) { animation-delay: 180ms; }
+
+  /* Sits on top of the navigation bar; the page and toasts make room for it. */
+  .update-bar {
+    @apply fixed left-1/2 -translate-x-1/2 z-50 w-[calc(100%-16px)] max-w-[624px];
+    @apply flex items-center gap-3 rounded-2xl py-2 pl-4 pr-2 text-sm font-semibold text-white;
+    background: #103d39;
+    bottom: calc(env(safe-area-inset-bottom) + 76px);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+  }
+  body:has(.update-bar) main { padding-bottom: 180px; }
+  body:has(.update-bar) .toast { bottom: calc(env(safe-area-inset-bottom) + 148px); }
+
+  .toast {
+    @apply fixed left-1/2 z-[70] flex items-center gap-3 rounded-full bg-accent text-on-accent;
+    @apply pl-5 pr-2 min-h-12 text-[15px] font-semibold w-max max-w-[calc(100vw-32px)];
+    bottom: calc(env(safe-area-inset-bottom) + 88px);
+    transform: translate(-50%, 0);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+    animation: toast-in 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}

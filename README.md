@@ -1,0 +1,38 @@
+# Manger
+
+Suivi des repas, des macros et du poids. Application web installable, hébergée sur GitHub Pages, sans serveur.
+
+## Synchronisation Google Drive
+
+Les données vivent dans le navigateur (IndexedDB) et l'app reste utilisable hors ligne. Une fois connecté dans **Profil → Google Drive**, l'app tient à jour un fichier `manger-data.json` dans le Drive.
+
+- **Identifiant client** : le même que Scores, qui est sur le même domaine. Il est repris automatiquement si Scores est configuré dans le même navigateur.
+- **Autorisation** : `drive.file`, qui ne donne accès qu'aux fichiers créés par l'app.
+- **Rythme** : après chaque modification, au retour dans l'app, et toutes les 20 secondes tant qu'elle est à l'écran.
+- **Conflits** : la fusion se fait ligne par ligne, et la modification la plus récente gagne. Les suppressions sont enregistrées dans le fichier pour ne pas réapparaître.
+- **Connexion** : Google limite un accès sans serveur à une heure. Ensuite, l'app redemande l'accès toute seule, comme Scores. Si le navigateur bloque la fenêtre Google, elle affiche « Reconnecter ».
+
+Le code est dans `src/sync/` : `merge.ts` (fusion), `identity.ts` (identifiants), `drive.ts` (Google), `engine.ts` (déclenchement).
+
+## Produits du commerce
+
+`public/products.txt` contient les produits Open Food Facts les plus scannés en France (données sous licence ODbL). L'app ne contacte jamais Open Food Facts : tout est cherché sur l'appareil. La base est reconstruite et publiée chaque mois par `.github/workflows/products.yml`, et l'app la récupère en tâche de fond. Si le résultat est anormal, l'ancienne base est conservée et la tâche échoue. Pour la reconstruire à la main (1,4 Go lus en flux) :
+
+```sh
+node --experimental-strip-types scripts/build-products.mjs
+```
+
+## Versions et mises à jour
+
+L'app compare sa version à `version.json` sur le site : à l'ouverture, au retour dans l'app, puis chaque minute. Si une version plus récente est en ligne, un bandeau propose « Mettre à jour ».
+
+**À chaque publication, augmenter `version` dans `package.json`** (`npm version patch --no-git-tag-version`), sinon le bandeau ne s'affiche pas.
+
+## Développement
+
+```sh
+npm ci
+npm run dev
+npm test        # Node 22.6 ou plus
+npm run build
+```

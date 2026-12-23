@@ -1,0 +1,44 @@
+name: Refresh Open Food Facts products
+
+on:
+  schedule:
+    - cron: '17 3 3 * *' # 3rd of each month, 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: products
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Fails, and changes nothing, when the result looks wrong.
+      - run: node --experimental-strip-types scripts/build-products.mjs
+
+      - name: Publish the new base
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- public/products.txt; then
+            echo "Nothing new."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh Open Food Facts products" -- public/products.txt
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # A push made with this token does not start the deployment by itself.
+          gh workflow run deploy.yml --ref main
