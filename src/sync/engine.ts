@@ -1,3 +1,4 @@
+import { resetGuide } from '../guide'
 import { useSyncExternalStore } from 'react'
 import Dexie from 'dexie'
 import { db, fromSync, onLocalChange } from '../db'
@@ -215,6 +216,7 @@ export async function eraseDevice(): Promise<void> {
   await running?.catch(() => {})
   drive.setOwner(null)
   await clearDevice()
+  resetGuide()
 }
 
 /** Replaces what is on this device with the data of the account that just signed in. */
@@ -230,7 +232,14 @@ export function refuseOtherAccount(): void {
   setState({ status: 'off' })
 }
 
+/** Until 2.9.0 a first profile was saved without a date, so it never reached Google Drive. The lowest date lets any other version win. */
+async function dateProfile() {
+  const profile = await db.profile.get(1)
+  if (profile && (profile as { updatedAt?: number }).updatedAt === undefined) await db.table('profile').update(1, { updatedAt: 1 })
+}
+
 export function startSync() {
+  dateProfile().catch(() => {})
   onLocalChange(() => {
     edits++
     localStorage.setItem(PENDING, '1')

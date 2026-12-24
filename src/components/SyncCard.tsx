@@ -51,7 +51,7 @@ export default function SyncCard() {
       )}
 
       {needsLogin ? (
-        <button className="btn-primary w-full" onClick={() => connect()}>
+        <button data-guide="drive" className="btn-primary w-full" onClick={() => connect()}>
           {sync.status === 'reauth' ? 'Reconnecter' : 'Se connecter avec Google'}
         </button>
       ) : (

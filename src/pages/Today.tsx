@@ -6,7 +6,7 @@ import { Plus, X, ChevronLeft, ChevronRight, Copy, Trash2 } from 'lucide-react'
 import { db } from '../db'
 import { dismissToast, toast } from '../toast'
 import { needsAction, useSync } from '../sync/engine'
-import { DEFAULT_GOALS, isExample, today, shiftDate, formatDateLong, formatDateMedium, sumEntries, round, vibrate } from '../utils'
+import { DEFAULT_GOALS, today, shiftDate, formatDateLong, formatDateMedium, sumEntries, round, vibrate } from '../utils'
 import SwipeableRow from '../components/SwipeableRow'
 import SyncPill from '../components/SyncPill'
 import Welcome from '../components/Welcome'
@@ -166,7 +166,7 @@ export default function Today() {
         </div>
 
         <div className="flex gap-3 mt-5">
-          <button onClick={() => openSearch(mealForNow())} className="btn-lime flex-1 flex items-center justify-center gap-2">
+          <button data-guide="add" onClick={() => openSearch(mealForNow())} className="btn-lime flex-1 flex items-center justify-center gap-2">
             <Plus size={20} strokeWidth={2.6} /> Ajouter
           </button>
           {currentDate !== today() && (
@@ -178,7 +178,7 @@ export default function Today() {
       </header>
 
       <div className="px-4 pt-4 space-y-3 rise">
-        {isExample(profile) && <Welcome />}
+        <Welcome />
         {MEAL_ORDER.map(meal => {
           const meta = MEAL_META[meal]
           const mealEntries = (entries ?? []).filter(e => e.meal === meal)

@@ -70,7 +70,8 @@ class MangerDB extends Dexie {
       });
       table.hook('updating', (mods, _key, row, tx) => {
         changed(tx);
-        if ('updatedAt' in mods) return;
+        // Replacing a whole row without its date lists it here as undefined: it still needs a new one.
+        if ((mods as Partial<SyncRow>).updatedAt !== undefined) return;
         return { updatedAt: Math.max(Date.now(), (row.updatedAt ?? 0) + 1) };
       });
       table.hook('deleting', (_key, _row, tx) => changed(tx));
