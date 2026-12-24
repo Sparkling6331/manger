@@ -16,6 +16,17 @@ const KEY = 'manger.lang' // absent: the language of the device
 const isLang = (code: string | null | undefined): code is Lang => Object.hasOwn(LANGS, code ?? '')
 const base = (tag: string) => tag.slice(0, 2).toLowerCase()
 const wanted: readonly string[] = navigator.languages?.length ? navigator.languages : [navigator.language || 'fr']
+
+// A public page opens the app in its own language: /manger/?lang=de
+const asked = new URLSearchParams(globalThis.location?.search).get('lang')
+if (asked !== null) {
+  const automatic = wanted.map(base).find(isLang) ?? 'en'
+  if (asked === automatic) localStorage.removeItem(KEY)
+  else if (isLang(asked)) localStorage.setItem(KEY, asked)
+  const url = new URL(location.href)
+  url.searchParams.delete('lang')
+  history.replaceState(history.state, '', url)
+}
 const stored = globalThis.localStorage?.getItem(KEY)
 
 export const chosenLang: Lang | '' = isLang(stored) ? stored : ''

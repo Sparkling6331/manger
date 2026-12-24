@@ -9,6 +9,7 @@ import { lang } from './i18n.ts'
 import { startUpdateChecks } from './update.ts'
 
 document.documentElement.lang = lang
+if (lang !== 'fr') document.querySelector<HTMLLinkElement>('link[rel=manifest]')?.setAttribute('href', `${import.meta.env.BASE_URL}manifest-${lang}.webmanifest`)
 seedIfEmpty().then(startSync).catch(console.error)
 startUpdateChecks()
 
