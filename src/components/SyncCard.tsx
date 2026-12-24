@@ -55,7 +55,7 @@ export default function SyncCard() {
           {sync.status === 'reauth' ? 'Reconnecter' : 'Se connecter avec Google'}
         </button>
       ) : (
-        <button className="btn-secondary w-full" onClick={() => syncNow()}>Synchroniser maintenant</button>
+        <button data-guide="drive" className="btn-secondary w-full" onClick={() => syncNow()}>Synchroniser maintenant</button>
       )}
       {sync.status !== 'off' && (
         <button className="block mx-auto py-2 text-sm text-gray-400" onClick={disconnect}>Se déconnecter</button>

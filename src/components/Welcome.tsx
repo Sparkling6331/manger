@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { Check } from 'lucide-react'
-import { setTip, startGuide, stopGuide, useGuide } from '../guide'
+import { startGuide, startTour, stopGuide, useGuide } from '../guide'
 
 /** First steps on the home screen. They tick themselves as things get done. */
 export default function Welcome() {
@@ -37,7 +37,7 @@ export default function Welcome() {
             className="block mx-auto py-2 text-sm font-semibold text-gray-500 underline underline-offset-4"
             onClick={() => {
               navigate('/profile')
-              setTip({ path: '/profile', target: 'drive', text: 'Connecte-toi avec le même compte Google pour retrouver tes repas.' })
+              startTour('drive')
             }}
           >
             J’utilise déjà Manger ailleurs

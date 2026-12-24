@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Save, Download, Upload, Check, CircleHelp, List } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { db } from '../db'
+import { signal } from '../guide'
 import { APP_VERSION, useUnsaved } from '../update'
 import SyncCard from '../components/SyncCard'
 import { fromBackup } from '../sync/identity'
@@ -186,6 +187,7 @@ export default function Profile() {
       if (v !== undefined && Number.isFinite(v)) goals[k] = v
     }
     await db.profile.put({ ...form, activityLevel: a, id: 1, goals } as UserProfile)
+    signal('profile-saved')
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
   }

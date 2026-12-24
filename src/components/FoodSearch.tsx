@@ -6,7 +6,8 @@ import { calcNutrition, normalize, round, today, vibrate } from '../utils'
 import { newId } from '../sync/identity'
 import { habitKey, rankHabits } from '../habits'
 import { fromEntry, fromFood, fromRecipe, rank, searchBase, type Candidate } from '../foodSearch'
-import { useGuide } from '../guide'
+import SheetHint from './SheetHint'
+import { signal, useGuide } from '../guide'
 import { useProductBase } from '../productBase'
 import { OFF_LIMIT_KEY, OFF_LIMIT_DEFAULT } from '../pages/Profile'
 import { MEAL_META, MEAL_ORDER, type MealType } from '../types'
@@ -159,6 +160,7 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
   async function finish(entry: NewEntry) {
     vibrate()
     const undo = await onAdd(entry)
+    signal(meal ? 'food-added' : 'ingredient-added')
     if (!meal) return onClose()
     const unit = unitOf({ ...entry, name: entry.foodName, unit: entry.baseUnit })
     setAdded(a => [...a, { key: habitKey(entry), text: `${entry.foodName}, ${entry.quantity} ${unit}`, undo: undo || undefined }])
@@ -237,9 +239,11 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
   const last = added.at(-1)
 
   const guide = useGuide()
-  const hint = !meal || guide.mode !== 'run' ? null
-    : added.length === 1 && !searching && mode === 'search' ? 'C’est noté ! Ajoute autre chose, ou touche « Terminé ».'
-    : guide.next?.id !== 'food' ? null
+  // In a tour, or while a new person adds a first food.
+  const teaching = guide.tour ? guide.step?.sheet || !meal : !!meal && guide.mode === 'run'
+  const hint = !teaching ? null
+    : added.length > 0 && !searching && mode === 'search' ? (guide.tour || added.length === 1 ? 'C’est noté ! Ajoute autre chose, ou touche « Terminé ».' : null)
+    : !guide.tour && guide.next?.id !== 'food' ? null
     : mode === 'quantity' ? 'Indique la quantité, puis touche « Ajouter ».'
     : mode === 'manual' ? 'Recopie les valeurs de l’emballage, puis touche « Ajouter ».'
     : searching ? 'Touche + pour l’ajouter tel quel, ou son nom pour changer la quantité.'
@@ -259,7 +263,7 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
           <div className="w-9 h-1 bg-gray-200 rounded-full" />
         </div>
 
-        {hint && <p className="mx-3 mt-3 px-4 py-2.5 rounded-2xl bg-[#103d39] text-white text-sm font-semibold shrink-0" role="status">{hint}</p>}
+        <SheetHint text={hint} />
 
         {/* ── SEARCH ── */}
         {mode === 'search' && (

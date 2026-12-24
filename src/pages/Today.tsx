@@ -8,7 +8,9 @@ import { dismissToast, toast } from '../toast'
 import { needsAction, useSync } from '../sync/engine'
 import { DEFAULT_GOALS, today, shiftDate, formatDateLong, formatDateMedium, sumEntries, round, vibrate } from '../utils'
 import SwipeableRow from '../components/SwipeableRow'
+import { signal } from '../guide'
 import SyncPill from '../components/SyncPill'
+import SheetHint from '../components/SheetHint'
 import Welcome from '../components/Welcome'
 import { MEAL_META, MEAL_ORDER, type MealType, type MealEntry } from '../types'
 import MacroProgress from '../components/MacroProgress'
@@ -69,6 +71,10 @@ export default function Today() {
     document.addEventListener('visibilitychange', check)
     return () => document.removeEventListener('visibilitychange', check)
   }, [])
+
+  const searching = !!addingMeal, editing = !!editingEntry
+  useEffect(() => signal(searching ? 'search-open' : 'search-closed'), [searching])
+  useEffect(() => signal(editing ? 'edit-open' : 'edit-closed'), [editing])
 
   function navigateDate(delta: number) {
     setCurrentDate(prev => shiftDate(prev, delta))
@@ -140,7 +146,7 @@ export default function Today() {
           <button aria-label="Jour précédent" onClick={() => navigateDate(-1)} className="p-2.5 -ml-2 rounded-xl text-white active:bg-white/10">
             <ChevronLeft size={22} />
           </button>
-          <button className="flex-1 min-w-0 text-left relative" onClick={() => dateInputRef.current?.showPicker?.()}>
+          <button data-guide="date" className="flex-1 min-w-0 text-left relative rounded-xl" onClick={() => dateInputRef.current?.showPicker?.()}>
             <span className="block text-xs font-bold tracking-wide text-lime">{relative ?? 'Autre jour'}</span>
             <h1 className="font-display text-[22px] leading-tight font-extrabold tracking-tight text-white first-letter:uppercase truncate">
               {needsAction(sync.status) ? formatDateMedium(currentDate) : formatDateLong(currentDate)}
@@ -208,7 +214,7 @@ export default function Today() {
               </div>
 
               {mealEntries.length > 0 && (
-                <div className="border-t border-gray-100">
+                <div data-guide="entry" className="border-t border-gray-100">
                   {mealEntries.map(entry => (
                     <SwipeableRow
                       key={entry.id}
@@ -260,6 +266,7 @@ export default function Today() {
             <div className="drag-handle">
               <div className="w-9 h-1 bg-gray-200 rounded-full" />
             </div>
+            <SheetHint />
             <div className="flex items-center gap-2 px-4 py-4 border-b border-gray-100">
               <p className="flex-1 font-semibold text-gray-800 truncate">{editingEntry.foodName}</p>
               <button aria-label="Fermer" onClick={() => setEditingEntry(null)} className="p-2 -mr-2 text-gray-400 active:bg-gray-100 rounded-xl">

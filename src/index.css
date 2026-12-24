@@ -210,11 +210,21 @@ button { cursor: pointer; touch-action: manipulation; }
   body:has(.update-bar):has(.coach-bar) .toast { bottom: calc(env(safe-area-inset-bottom) + 232px); }
 
   [data-coach=add] [data-guide=add], [data-coach=goals] [data-guide=goals], [data-coach=drive] [data-guide=drive],
-  [data-coach=recipe] [data-guide=recipe], [data-coach=weigh] [data-guide=weigh] {
+  [data-coach=recipe] [data-guide=recipe], [data-coach=weigh] [data-guide=weigh], [data-coach=date] [data-guide=date],
+  [data-coach=recipe-save] [data-guide=recipe-save], [data-coach=ingredient] [data-guide=ingredient] {
     outline: 3px solid #f0a020;
     outline-offset: 3px;
     scroll-margin: 24px 0 190px;
     animation: coach-pulse 1.2s ease-in-out 3;
+  }
+
+  /* Inside a card, which cuts what sticks out. */
+  [data-coach=ingredient] [data-guide=ingredient] { outline-offset: -3px; animation: none; border-radius: 12px; }
+  /* The rows are painted over an outline, so the frame goes on top of them. */
+  [data-coach=entry] [data-guide=entry] { position: relative; scroll-margin: 24px 0 190px; }
+  [data-coach=entry] [data-guide=entry]::after {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    border: 3px solid #f0a020; border-radius: 0 0 20px 20px;
   }
 
   body:has(.update-bar) main { padding-bottom: 180px; }
