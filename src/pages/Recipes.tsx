@@ -8,6 +8,7 @@ import { useUnsaved } from '../update'
 import { newId } from '../sync/identity'
 import { round } from '../utils'
 import FoodSearch from '../components/FoodSearch'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import type { Recipe, RecipeIngredient } from '../types'
 
 type View = 'list' | 'create'
@@ -21,6 +22,7 @@ interface DraftIngredient extends RecipeIngredient {
 export default function Recipes() {
   const [view, setView] = useState<View>('list')
   const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null)
+  const [deletingRecipe, setDeletingRecipe] = useState<Recipe | null>(null)
   const [recipeName, setRecipeName] = useState('')
   const [ingredients, setIngredients] = useState<DraftIngredient[]>([])
   const [portionMode, setPortionMode] = useState<PortionMode>('servings')
@@ -175,11 +177,11 @@ export default function Recipes() {
     resetCreate()
   }
 
-  async function handleDelete(recipe: Recipe) {
-    if (!window.confirm(T('Supprimer la recette « {0} » ?', foodName(recipe.name)))) return
+  async function confirmDelete(recipe: Recipe) {
     if (recipe.id) await db.recipes.delete(recipe.id)
     const food = await db.foods.where('name').equals(recipe.name).and(f => f.category === 'recipe').first()
     if (food?.id) await db.foods.delete(food.id)
+    setDeletingRecipe(null)
   }
 
   if (view === 'create') {
@@ -378,7 +380,7 @@ export default function Recipes() {
                   <Pencil size={15} />
                 </button>
                 <button
-                  onClick={() => handleDelete(recipe)}
+                  onClick={() => setDeletingRecipe(recipe)}
                   className="p-2 text-gray-300 hover:text-red-400 rounded-xl shrink-0"
                 >
                   <Trash2 size={15} />
@@ -399,6 +401,15 @@ export default function Recipes() {
           )
         })}
       </div>
+
+      <ConfirmDialog
+        open={deletingRecipe !== null}
+        title={deletingRecipe ? T('Supprimer la recette « {0} » ?', foodName(deletingRecipe.name)) : ''}
+        confirmLabel={T('Supprimer')}
+        danger
+        onConfirm={() => deletingRecipe && confirmDelete(deletingRecipe)}
+        onCancel={() => setDeletingRecipe(null)}
+      />
     </div>
   )
 }

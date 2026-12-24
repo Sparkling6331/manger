@@ -4,10 +4,12 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { X, Search, Plus, Check, ChevronLeft } from 'lucide-react'
 import { db } from '../db'
 import { calcNutrition, normalize, round, today, vibrate } from '../utils'
+import { chime } from '../fx'
 import { newId } from '../sync/identity'
 import { habitKey, rankHabits } from '../habits'
 import { fromEntry, fromFood, fromRecipe, rank, searchBase, type Candidate } from '../foodSearch'
 import SheetHint from './SheetHint'
+import QuantityControls from './QuantityControls'
 import { signal, useGuide } from '../guide'
 import { useProductBase } from '../productBase'
 import { OFF_LIMIT_KEY, OFF_LIMIT_DEFAULT } from '../pages/Profile'
@@ -163,6 +165,7 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
 
   async function finish(entry: NewEntry) {
     vibrate()
+    chime('pop')
     const undo = await onAdd(entry)
     signal(meal ? 'food-added' : 'ingredient-added')
     if (!meal) return onClose()
@@ -231,6 +234,19 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
 
   const qty = parseFloat(quantity)
   const preview = selected && qty ? calcNutrition(selected, qty) : null
+
+  const recentQuantities = useMemo(() => {
+    if (!selected || !past?.length) return []
+    const target = keyOf(selected)
+    const vals: number[] = []
+    for (let i = past.length - 1; i >= 0 && vals.length < 3; i--) {
+      const e = past[i]
+      if (habitKey({ foodName: foodName(e.foodName), baseUnit: e.baseUnit, portionLabel: e.portionLabel }) === target) {
+        if (!vals.includes(e.quantity)) vals.push(e.quantity)
+      }
+    }
+    return vals
+  }, [selected, past])
 
   const manualRatio = manualUnit === 'portion'
     ? (parseFloat(manualQty) || 1) * (parseFloat(portionWeight) || 100) / 100
@@ -366,17 +382,17 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
             <SheetHeader onClose={onClose} onBack={() => setMode('search')} title={selected.name} />
 
             <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
-              <div className="px-6 py-6 space-y-6">
+              <div className="px-6 py-5 space-y-5">
                 <p className="text-sm text-gray-400 text-center leading-relaxed">{T('{0} : {1} kcal · P:{2}g G:{3}g L:{4}g', selected.unit === 1 ? `1 ${unitOf(selected)}` : `${selected.unit} g`, Math.round(selected.calories), round(selected.proteins), round(selected.carbs), round(selected.fats))}</p>
 
                 <div className="flex items-center justify-center gap-4">
                   <input
-                    autoFocus
+                    autoFocus={HAS_KEYBOARD}
                     aria-label={T('Quantité')}
                     onFocus={e => e.target.select()}
                     type="number"
                     inputMode="decimal"
-                    className="w-36 border-2 border-gray-200 focus:border-green-400 rounded-2xl px-4 py-4 text-center text-4xl font-bold outline-none transition-colors"
+                    className="w-36 border-2 border-gray-200 focus:border-green-400 rounded-2xl px-4 py-3 text-center text-4xl font-bold outline-none transition-colors"
                     value={quantity}
                     onChange={e => setQuantity(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && addCandidate(selected, qty)}
@@ -385,6 +401,14 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
                     {unitOf(selected)}
                   </span>
                 </div>
+
+                <QuantityControls
+                  value={quantity}
+                  onChange={setQuantity}
+                  unit={selected.unit}
+                  unitLabel={unitOf(selected)}
+                  recent={recentQuantities}
+                />
 
                 {preview && (
                   <MacroGrid cal={preview.calories} prot={preview.proteins} carbs={preview.carbs} fats={preview.fats} />

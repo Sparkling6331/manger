@@ -1,5 +1,5 @@
 import { LANGS, T, chosenLang, lang, locale, setLang } from '../i18n.ts'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Save, Download, Upload, Check, CircleHelp, List } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -14,6 +14,8 @@ import { SYNC_TABLES, type Tables } from '../sync/types'
 import { DEFAULT_GOALS, exportJSON, isExample } from '../utils'
 import { useProductBase } from '../productBase'
 import { toast } from '../toast'
+import { ConfirmDialog } from '../components/ConfirmDialog'
+import { WATER_KEY } from './Today'
 import type { MealEntry, UserProfile } from '../types'
 
 const OFF_META_KEY = 'offLastSync'
@@ -106,25 +108,26 @@ export default function Profile() {
   const [activeCol, setActiveCol] = useState<'actual' | 'lean'>('lean')
   const base = useProductBase()
   const importedCount = useLiveQuery(() => db.offProducts.count()) ?? 0
-  const [backup, setBackup] = useState<{ name: string; tables: Tables; present: (keyof Tables)[]; limit?: number } | null>(null)
+  const [backup, setBackup] = useState<{ name: string; tables: Tables; present: (keyof Tables)[]; limit?: number; water?: Record<string, number> } | null>(null)
+  const [confirmKind, setConfirmKind] = useState<'erase' | 'replace' | null>(null)
   const [removing, setRemoving] = useState(false)
   const [offLimit, setOffLimit] = useState(() => parseInt(localStorage.getItem(OFF_LIMIT_KEY) ?? String(OFF_LIMIT_DEFAULT)))
 
-  useEffect(() => {
-    if (profile) {
-      // The example is not the person's data: start from an empty form.
-      setForm(isExample(profile) ? {} : profile)
-      // Detect which column is currently active based on saved goals
-      if (profile.goals && !isExample(profile)) {
-        const age = calcAge(profile.birthDate)
-        const needsLean = calcNeeds(
-          profile.targetWeight ?? profile.currentWeight,
-          profile.height, age, profile.gender, profile.activityLevel, SPLIT_LEAN
-        )
-        setActiveCol(profile.goals.calories === needsLean.tdee ? 'lean' : 'actual')
-      }
+  const [prevProfile, setPrevProfile] = useState<UserProfile | undefined>(undefined)
+  if (profile && profile !== prevProfile) {
+    setPrevProfile(profile)
+    // The example is not the person's data: start from an empty form.
+    setForm(isExample(profile) ? {} : profile)
+    // Detect which column is currently active based on saved goals
+    if (profile.goals && !isExample(profile)) {
+      const age = calcAge(profile.birthDate)
+      const needsLean = calcNeeds(
+        profile.targetWeight ?? profile.currentWeight,
+        profile.height, age, profile.gender, profile.activityLevel, SPLIT_LEAN
+      )
+      setActiveCol(profile.goals.calories === needsLean.tdee ? 'lean' : 'actual')
     }
-  }, [profile])
+  }
 
   const example = isExample(profile)
   const edited = profile !== undefined && !example && Object.entries(form).some(([k, v]) => JSON.stringify(v) !== JSON.stringify(profile[k as keyof UserProfile]))
@@ -193,12 +196,11 @@ export default function Profile() {
     setTimeout(() => setSaved(false), 2000)
   }
 
-  async function handleErase() {
-    if (!window.confirm(isLinked()
-      ? T('Effacer les données de Manger sur cet appareil ? Ton fichier Google Drive est conservé, mais les modifications pas encore envoyées seront perdues.')
-      : T('Effacer les données de Manger sur cet appareil ? Sans sauvegarde, elles seront perdues définitivement.'))) return
+  async function doErase() {
+    setConfirmKind(null)
     try {
       await eraseDevice()
+      localStorage.removeItem(WATER_KEY)
       toast(T('Données effacées de cet appareil'))
     } catch {
       toast(T('Effacement impossible, réessaie.'))
@@ -211,6 +213,8 @@ export default function Profile() {
       db.history.toArray(), db.weightEntries.toArray(), db.profile.toArray(),
     ])
     const date = new Date().toISOString().split('T')[0]
+    let water: Record<string, number> | undefined
+    try { water = JSON.parse(localStorage.getItem(WATER_KEY) || '{}') } catch { water = undefined }
     exportJSON({
       version: 3,
       exportDate: date,
@@ -222,6 +226,7 @@ export default function Profile() {
       profile: profileData,
       settings: {
         offResultsLimit: parseInt(localStorage.getItem(OFF_LIMIT_KEY) ?? String(OFF_LIMIT_DEFAULT)),
+        water,
       },
     }, `manger-${date}.json`)
   }
@@ -236,17 +241,15 @@ export default function Profile() {
       const source = data?.app === 'manger' ? { ...data.tables, version: 3 } : data
       const tables = fromBackup(source)
       if (!SYNC_TABLES.some(t => tables[t].length)) throw new Error(T('aucune donnée Manger dans ce fichier'))
-      setBackup({ name: file.name, tables, present: SYNC_TABLES.filter(t => Array.isArray(source[t])), limit: source.settings?.offResultsLimit })
+      setBackup({ name: file.name, tables, present: SYNC_TABLES.filter(t => Array.isArray(source[t])), limit: source.settings?.offResultsLimit, water: source.settings?.water })
     } catch (err) {
-      alert(T('Erreur d\'importation : {0}', err instanceof SyntaxError ? T('fichier illisible') : err instanceof Error ? err.message : T('fichier invalide')))
+      toast(T('Erreur d\'importation : {0}', err instanceof SyntaxError ? T('fichier illisible') : err instanceof Error ? err.message : T('fichier invalide')))
     }
   }
 
   async function restore(replace: boolean) {
     if (!backup) return
-    if (replace && !window.confirm(isLinked()
-      ? T('Effacer les données actuelles, ici et sur tes autres appareils, et les remplacer par ce fichier ?')
-      : T('Effacer les données actuelles et les remplacer par ce fichier ?'))) return
+    setConfirmKind(null)
     try {
       if (replace) {
         await db.transaction('rw', SYNC_TABLES.map(t => db.table(t)), async () => {
@@ -260,13 +263,16 @@ export default function Profile() {
           localStorage.setItem(OFF_LIMIT_KEY, String(limit))
           setOffLimit(limit)
         }
+        if (backup.water && typeof backup.water === 'object') {
+          try { localStorage.setItem(WATER_KEY, JSON.stringify(backup.water)) } catch { /* ignore */ }
+        }
       } else {
         await mergeBackup(backup.tables)
       }
       setBackup(null)
       toast(replace ? T('Données remplacées') : T('Sauvegarde ajoutée'))
     } catch (err) {
-      alert(T('Erreur d\'importation : {0}', err instanceof Error ? err.message : T('fichier invalide')))
+      toast(T('Erreur d\'importation : {0}', err instanceof Error ? err.message : T('fichier invalide')))
     }
   }
 
@@ -463,12 +469,12 @@ export default function Profile() {
             <button onClick={() => restore(false)} className="btn-primary w-full">{T('Ajouter à mes données')}</button>
             <p className="text-xs text-gray-400">{T('Complète tes données. Ce que tu as modifié ou supprimé depuis cette sauvegarde est conservé tel quel.')}</p>
             <div className="flex justify-between text-sm font-semibold">
-              <button onClick={() => restore(true)} className="py-2 text-red-500">{T('Tout remplacer')}</button>
+              <button onClick={() => setConfirmKind('replace')} className="py-2 text-red-500">{T('Tout remplacer')}</button>
               <button onClick={() => setBackup(null)} className="py-2 text-gray-500">{T('Annuler')}</button>
             </div>
           </div>
         )}
-        <button onClick={handleErase} className="block mx-auto py-2 text-sm font-semibold text-red-500">{T('Effacer les données de cet appareil')}</button>
+        <button onClick={() => setConfirmKind('erase')} className="block mx-auto py-2 text-sm font-semibold text-red-500">{T('Effacer les données de cet appareil')}</button>
       </div>
       <p className="text-center text-xs text-gray-400">{T('Manger · v{0}', APP_VERSION)}</p>
       <p className="text-center text-xs text-gray-400">
@@ -476,6 +482,30 @@ export default function Profile() {
           <span key={page}>{i > 0 && ' · '}<a className="underline inline-block py-2" href={`${import.meta.env.BASE_URL}${lang === 'fr' ? '' : `${lang}/`}${page}.html`}>{label}</a></span>
         ))}
       </p>
+
+      <ConfirmDialog
+        open={confirmKind === 'erase'}
+        title={T('Effacer les données de cet appareil')}
+        message={isLinked()
+          ? T('Effacer les données de Manger sur cet appareil ? Ton fichier Google Drive est conservé, mais les modifications pas encore envoyées seront perdues.')
+          : T('Effacer les données de Manger sur cet appareil ? Sans sauvegarde, elles seront perdues définitivement.')}
+        confirmLabel={T('Supprimer')}
+        danger
+        onConfirm={doErase}
+        onCancel={() => setConfirmKind(null)}
+      />
+
+      <ConfirmDialog
+        open={confirmKind === 'replace'}
+        title={T('Tout remplacer')}
+        message={isLinked()
+          ? T('Effacer les données actuelles, ici et sur tes autres appareils, et les remplacer par ce fichier ?')
+          : T('Effacer les données actuelles et les remplacer par ce fichier ?')}
+        confirmLabel={T('Tout remplacer')}
+        danger
+        onConfirm={() => restore(true)}
+        onCancel={() => setConfirmKind(null)}
+      />
     </div>
   )
 }

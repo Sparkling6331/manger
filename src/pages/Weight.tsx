@@ -1,11 +1,14 @@
 import { T, locale } from '../i18n.ts'
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Plus, X } from 'lucide-react'
+import { Plus, Trash2, X } from 'lucide-react'
 import { db } from '../db'
 import SheetHint from '../components/SheetHint'
 import { signal } from '../guide'
-import { today, formatDateShort, isExample } from '../utils'
+import { today, formatDateShort, isExample, vibrate } from '../utils'
+import { toast } from '../toast'
+import { chime, confetti } from '../fx'
+import type { WeightEntry } from '../types'
 
 // ── helpers ────────────────────────────────────────────────
 
@@ -40,6 +43,7 @@ interface ChartProps {
 }
 
 function WeightChart({ entries, targetWeight }: ChartProps) {
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null)
   if (entries.length < 2) return null
 
   const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date))
@@ -52,8 +56,8 @@ function WeightChart({ entries, targetWeight }: ChartProps) {
   const yMin = rawMin - spread * 0.18
   const yMax = rawMax + spread * 0.22
 
-  const W = 320, H = 150
-  const PL = 38, PR = 10, PT = 22, PB = 28
+  const W = 320, H = 154
+  const PL = 38, PR = 12, PT = 22, PB = 28
 
   const cx = (i: number) => PL + (i / (sorted.length - 1)) * (W - PL - PR)
   const cy = (w: number) => PT + (1 - (w - yMin) / (yMax - yMin)) * (H - PT - PB)
@@ -62,6 +66,17 @@ function WeightChart({ entries, targetWeight }: ChartProps) {
   const line = smoothPath(pts)
   const bottomY = H - PB
   const area = `${line} L ${pts[pts.length - 1][0].toFixed(1)} ${bottomY} L ${pts[0][0].toFixed(1)} ${bottomY} Z`
+
+  // 7-day rolling average trend (calms daily fluctuations when >= 4 entries exist)
+  const trendPts: [number, number][] = sorted.length >= 4
+    ? sorted.map((e, i) => {
+        const curMs = Date.parse(e.date + 'T12:00:00Z')
+        const win = sorted.filter((o, j) => j <= i && curMs - Date.parse(o.date + 'T12:00:00Z') <= 6 * 864e5)
+        const avg = win.reduce((s, o) => s + o.weight, 0) / win.length
+        return [cx(i), cy(avg)] as [number, number]
+      })
+    : []
+  const trendLine = smoothPath(trendPts)
 
   // Grid: 4 evenly spaced weight values
   const gridSteps = 4
@@ -83,7 +98,6 @@ function WeightChart({ entries, targetWeight }: ChartProps) {
         : formatDateShort(e.date)
       xLabels.push({ i, text, anchor: 'end' })
     } else if (prevYear && year !== prevYear) {
-      // Skip year markers too close to the edge labels to avoid overlap
       const pos = i / (sorted.length - 1)
       if (pos > 0.15 && pos < 0.85) {
         xLabels.push({ i, text: year, anchor: 'middle' })
@@ -91,68 +105,116 @@ function WeightChart({ entries, targetWeight }: ChartProps) {
     }
   })
 
-  const lastPt = pts[pts.length - 1]
-  const lastWeight = sorted[sorted.length - 1].weight
+  const focusIdx = selectedIdx !== null && selectedIdx < sorted.length ? selectedIdx : sorted.length - 1
+  const focusPt = pts[focusIdx]
+  const focusEntry = sorted[focusIdx]
+  const prevEntry = focusIdx > 0 ? sorted[focusIdx - 1] : null
+  const delta = prevEntry ? (focusEntry.weight - prevEntry.weight).toFixed(1) : null
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height: "auto" }}>
-      <defs>
-        <linearGradient id="wGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%"   stopColor="var(--color-green-500)" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="var(--color-green-500)" stopOpacity="0.01" />
-        </linearGradient>
-      </defs>
+    <div className="space-y-2">
+      <div className="flex items-center justify-between text-xs text-gray-400">
+        <span>
+          <strong className="text-gray-700 font-semibold">{formatEntryDate(focusEntry.date)}</strong>
+          {' · '}<strong className="text-green-600">{focusEntry.weight} kg</strong>
+          {delta !== null && (
+            <span className={`ml-1.5 font-semibold ${parseFloat(delta) <= 0 ? 'text-green-600' : 'text-orange-500'}`}>
+              ({parseFloat(delta) > 0 ? '+' : ''}{delta} kg)
+            </span>
+          )}
+        </span>
+        {trendPts.length >= 2 && (
+          <span className="inline-flex items-center gap-1.5">
+            <i className="inline-block w-4 border-t-2 border-dashed border-[#bcb1fc]" />
+            {T('Tendance 7 j')}
+          </span>
+        )}
+      </div>
 
-      {/* Grid lines */}
-      {gridVals.map((w, i) => (
-        <g key={i}>
-          <line x1={PL} x2={W - PR} y1={cy(w)} y2={cy(w)} stroke="var(--color-gray-200)" strokeWidth="1" />
-          <text x={PL - 4} y={cy(w) + 3.5} textAnchor="end" fontSize="8.5" fill="var(--color-gray-400)">
-            {w.toFixed(1)}
-          </text>
-        </g>
-      ))}
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height: 'auto' }}>
+        <defs>
+          <linearGradient id="wGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"   stopColor="var(--color-green-500)" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="var(--color-green-500)" stopOpacity="0.01" />
+          </linearGradient>
+        </defs>
 
-      {/* Goal line */}
-      {targetWeight !== undefined && targetWeight >= yMin && targetWeight <= yMax && (
-        <g>
-          <line
-            x1={PL} x2={W - PR} y1={cy(targetWeight)} y2={cy(targetWeight)}
-            stroke="#fb923c" strokeWidth="1.5" strokeDasharray="5 3" opacity="0.85"
-          />
-          <text x={PL + 4} y={cy(targetWeight) - 4} fontSize="8" fill="#fb923c">
-            objectif
-          </text>
-        </g>
-      )}
+        {/* Grid lines */}
+        {gridVals.map((w, i) => (
+          <g key={i}>
+            <line x1={PL} x2={W - PR} y1={cy(w)} y2={cy(w)} stroke="var(--color-gray-200)" strokeWidth="1" />
+            <text x={PL - 4} y={cy(w) + 3.5} textAnchor="end" fontSize="8.5" fill="var(--color-gray-400)">
+              {w.toFixed(1)}
+            </text>
+          </g>
+        ))}
 
-      {/* Area fill */}
-      <path d={area} fill="url(#wGrad)" />
+        {/* Goal line */}
+        {targetWeight !== undefined && targetWeight >= yMin && targetWeight <= yMax && (
+          <g>
+            <line
+              x1={PL} x2={W - PR} y1={cy(targetWeight)} y2={cy(targetWeight)}
+              stroke="#fb923c" strokeWidth="1.5" strokeDasharray="5 3" opacity="0.85"
+            />
+            <text x={PL + 4} y={cy(targetWeight) - 4} fontSize="8" fill="#fb923c">
+              {T('objectif')}
+            </text>
+          </g>
+        )}
 
-      {/* Curve */}
-      <path d={line} fill="none" stroke="var(--color-green-500)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        {/* Area fill */}
+        <path d={area} fill="url(#wGrad)" />
 
-      {/* Dots */}
-      {pts.map(([dx, dy], i) => (
-        <circle key={i} cx={dx} cy={dy} r="3.5" fill="var(--color-card)" stroke="var(--color-green-500)" strokeWidth="2" />
-      ))}
+        {/* Curve */}
+        <path d={line} fill="none" stroke="var(--color-green-500)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
 
-      {/* Last value callout */}
-      <text
-        x={lastPt[0]} y={lastPt[1] - 9}
-        textAnchor={lastPt[0] > W * 0.7 ? 'end' : 'middle'}
-        fontSize="11" fontWeight="700" fill="var(--color-green-600)"
-      >
-        {lastWeight} kg
-      </text>
+        {/* 7-day trend */}
+        {trendLine && (
+          <path d={trendLine} fill="none" stroke="#9b8cf5" strokeWidth="2" strokeDasharray="4 3" strokeLinecap="round" />
+        )}
 
-      {/* X-axis labels */}
-      {xLabels.map(({ i, text, anchor }) => (
-        <text key={i} x={cx(i)} y={H - 4} textAnchor={anchor} fontSize="9" fill="var(--color-gray-400)">
-          {text}
+        {/* Interactive dots */}
+        {pts.map(([dx, dy], i) => {
+          const active = i === focusIdx
+          return (
+            <g
+              key={i}
+              role="button"
+              tabIndex={0}
+              aria-label={`${formatEntryDate(sorted[i].date)} : ${sorted[i].weight} kg`}
+              onClick={() => { vibrate(10); setSelectedIdx(i) }}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedIdx(i) } }}
+              className="cursor-pointer"
+            >
+              <circle cx={dx} cy={dy} r="11" fill="transparent" />
+              <circle
+                cx={dx} cy={dy}
+                r={active ? 5 : 3.5}
+                fill={active ? 'var(--color-green-500)' : 'var(--color-card)'}
+                stroke="var(--color-green-500)"
+                strokeWidth="2"
+              />
+            </g>
+          )
+        })}
+
+        {/* Focused value callout */}
+        <text
+          x={focusPt[0]} y={focusPt[1] - 10}
+          textAnchor={focusPt[0] > W * 0.72 ? 'end' : focusPt[0] < W * 0.25 ? 'start' : 'middle'}
+          fontSize="11" fontWeight="700" fill="var(--color-green-600)"
+        >
+          {focusEntry.weight} kg
         </text>
-      ))}
-    </svg>
+
+        {/* X-axis labels */}
+        {xLabels.map(({ i, text, anchor }) => (
+          <text key={i} x={cx(i)} y={H - 4} textAnchor={anchor} fontSize="9" fill="var(--color-gray-400)">
+            {text}
+          </text>
+        ))}
+      </svg>
+    </div>
   )
 }
 
@@ -160,26 +222,82 @@ function WeightChart({ entries, targetWeight }: ChartProps) {
 
 export default function Weight() {
   const [showAdd, setShowAdd] = useState(false)
+  const [editing, setEditing] = useState<WeightEntry | null>(null)
   useEffect(() => signal(showAdd ? 'weigh-open' : 'weigh-closed'), [showAdd])
   const [weightInput, setWeightInput] = useState('')
+  const [dateInput, setDateInput] = useState(today)
 
   const entries = useLiveQuery(() => db.weightEntries.orderBy('date').reverse().toArray(), [])
   const stored = useLiveQuery(() => db.profile.get(1))
   const profile = isExample(stored) ? undefined : stored
 
   const sorted = [...(entries ?? [])].sort((a, b) => a.date.localeCompare(b.date))
+  const first = sorted[0]
   const latest = sorted[sorted.length - 1]
   const prev = sorted[sorted.length - 2]
   const diff = latest && prev ? (latest.weight - prev.weight).toFixed(1) : null
 
-  async function handleAdd() {
+  // Progress bar from first recorded weight toward target weight
+  const goalProgress = (() => {
+    if (!first || !latest || !profile?.targetWeight) return null
+    const totalSpan = first.weight - profile.targetWeight
+    if (Math.abs(totalSpan) < 0.2) return null
+    const done = first.weight - latest.weight
+    const ratio = totalSpan > 0 ? done / totalSpan : -done / -totalSpan
+    return Math.max(0, Math.min(100, Math.round(ratio * 100)))
+  })()
+
+  function openAdd() {
+    setEditing(null)
+    setWeightInput(latest ? String(latest.weight) : '')
+    setDateInput(today())
+    setShowAdd(true)
+  }
+
+  function openEdit(entry: WeightEntry) {
+    setEditing(entry)
+    setWeightInput(String(entry.weight))
+    setDateInput(entry.date)
+    setShowAdd(true)
+  }
+
+  async function handleSave() {
     const w = parseFloat(weightInput)
     if (!w || w < 20 || w > 300) return
-    await db.weightEntries.add({ date: today(), weight: w })
-    signal('weigh-saved')
-    if (profile) await db.profile.update(1, { currentWeight: w })
+    const d = dateInput || today()
+    if (editing?.id) {
+      await db.weightEntries.update(editing.id, { date: d, weight: w })
+      vibrate()
+      chime('pop')
+    } else {
+      await db.weightEntries.add({ date: d, weight: w })
+      signal('weigh-saved')
+      const hitGoal = profile?.targetWeight && (
+        (latest && latest.weight > profile.targetWeight && w <= profile.targetWeight) ||
+        (latest && latest.weight < profile.targetWeight && w >= profile.targetWeight)
+      )
+      if (hitGoal) {
+        chime('goal')
+        confetti(64)
+        toast(T('Bravo ! Poids objectif atteint !'))
+      } else {
+        vibrate()
+        chime('pop')
+      }
+    }
+    if (profile && (!latest || d >= latest.date)) await db.profile.update(1, { currentWeight: w })
     setWeightInput('')
+    setEditing(null)
     setShowAdd(false)
+  }
+
+  async function handleDelete(entry: WeightEntry) {
+    if (!entry.id) return
+    await db.weightEntries.delete(entry.id)
+    setEditing(null)
+    setShowAdd(false)
+    vibrate()
+    toast(T('Relevé supprimé'), () => db.weightEntries.add({ ...entry, updatedAt: undefined }))
   }
 
   return (
@@ -188,7 +306,7 @@ export default function Weight() {
         <h1 className="page-title">{T('Poids')}</h1>
         <button
           data-guide="weigh"
-          onClick={() => setShowAdd(true)}
+          onClick={openAdd}
           className="flex items-center gap-1.5 bg-accent text-on-accent text-sm font-semibold px-4 py-2.5 rounded-2xl"
         >
           <Plus size={16} /> {T('Peser')}
@@ -197,25 +315,40 @@ export default function Weight() {
 
       {/* Summary */}
       {latest && (
-        <div className="card p-4">
-          <div className="flex items-end justify-between mb-1">
+        <div className="card p-4 space-y-2.5">
+          <div className="flex items-end justify-between">
             <div>
               <p className="text-sm text-gray-400">{T('Dernier relevé')}</p>
-              <p className="text-3xl font-bold text-gray-800">
+              <p className="text-3xl font-bold text-gray-800 tabular-nums">
                 {latest.weight} <span className="text-lg font-normal text-gray-400">kg</span>
               </p>
             </div>
             {diff !== null && (
-              <p className={`text-sm font-semibold ${parseFloat(diff) < 0 ? 'text-green-500' : 'text-red-400'}`}>
+              <p className={`text-sm font-semibold tabular-nums ${parseFloat(diff) <= 0 ? 'text-green-600' : 'text-orange-500'}`}>
                 {parseFloat(diff) > 0 ? '+' : ''}{diff} kg
               </p>
             )}
           </div>
           {profile?.targetWeight && (
-            <p className="text-xs text-gray-400">
-              {T('Objectif : {0} kg', profile.targetWeight)}
-              {' · '}{T('Reste : {0} kg', (latest.weight - profile.targetWeight).toFixed(1))}
-            </p>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs text-gray-400">
+                <span>
+                  {T('Objectif : {0} kg', profile.targetWeight)}
+                  {' · '}{T('Reste : {0} kg', (latest.weight - profile.targetWeight).toFixed(1))}
+                </span>
+                {goalProgress !== null && (
+                  <span className="font-bold text-green-600 tabular-nums">{goalProgress}%</span>
+                )}
+              </div>
+              {goalProgress !== null && (
+                <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-green-500 transition-all duration-500"
+                    style={{ width: `${goalProgress}%` }}
+                  />
+                </div>
+              )}
+            </div>
           )}
         </div>
       )}
@@ -223,7 +356,7 @@ export default function Weight() {
       {/* Chart */}
       {sorted.length >= 2 && (
         <div className="card p-4">
-          <p className="text-sm font-semibold text-gray-600 mb-3">{T('Évolution')}</p>
+          <p className="text-sm font-semibold text-gray-600 mb-2">{T('Évolution')}</p>
           <WeightChart entries={sorted} targetWeight={profile?.targetWeight} />
         </div>
       )}
@@ -234,14 +367,19 @@ export default function Weight() {
           <p className="text-center text-sm text-gray-400 py-8">{T('Aucun relevé pour l\'instant.')}</p>
         )}
         {(entries ?? []).map(e => (
-          <div key={e.id} className="flex items-center justify-between px-4 py-3 border-b border-gray-50 last:border-0">
+          <button
+            key={e.id}
+            type="button"
+            onClick={() => openEdit(e)}
+            className="w-full flex items-center justify-between px-4 py-3.5 border-b border-gray-50 last:border-0 text-left active:bg-gray-50 transition-colors"
+          >
             <span className="text-sm text-gray-500">{formatEntryDate(e.date)}</span>
-            <span className="font-semibold text-gray-800">{e.weight} kg</span>
-          </div>
+            <span className="font-semibold text-gray-800 tabular-nums">{e.weight} kg</span>
+          </button>
         ))}
       </div>
 
-      {/* Add sheet */}
+      {/* Add / Edit sheet */}
       {showAdd && (
         <>
           <div className="backdrop" onClick={() => setShowAdd(false)} />
@@ -251,8 +389,10 @@ export default function Weight() {
             </div>
             <SheetHint />
             <div className="flex justify-between items-center px-4 py-4 border-b border-gray-100">
-              <h2 className="font-semibold text-gray-800">{T('Ajouter un relevé')}</h2>
-              <button onClick={() => setShowAdd(false)} className="p-2 -mr-2 text-gray-400 active:bg-gray-100 rounded-xl">
+              <h2 className="font-semibold text-gray-800">
+                {editing ? T('Modifier le relevé') : T('Ajouter un relevé')}
+              </h2>
+              <button aria-label={T('Fermer')} onClick={() => setShowAdd(false)} className="p-2 -mr-2 text-gray-400 active:bg-gray-100 rounded-xl">
                 <X size={20} />
               </button>
             </div>
@@ -260,17 +400,37 @@ export default function Weight() {
               <div className="flex items-center justify-center gap-4">
                 <input
                   autoFocus
+                  aria-label={T('Poids')}
+                  onFocus={e => e.target.select()}
                   type="number"
                   inputMode="decimal"
                   placeholder="0.0"
                   className="w-36 border-2 border-gray-200 focus:border-green-400 rounded-2xl px-4 py-4 text-4xl font-bold text-center outline-none transition-colors"
                   value={weightInput}
                   onChange={e => setWeightInput(e.target.value)}
-                  onKeyDown={e => e.key === 'Enter' && handleAdd()}
+                  onKeyDown={e => e.key === 'Enter' && handleSave()}
                 />
                 <span className="text-gray-400 text-lg font-medium">kg</span>
               </div>
-              <button onClick={handleAdd} className="btn-primary w-full">{T('Enregistrer')}</button>
+              <div>
+                <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{T('Date')}</label>
+                <input
+                  type="date"
+                  className="field"
+                  value={dateInput}
+                  onChange={e => setDateInput(e.target.value)}
+                />
+              </div>
+              {editing && (
+                <button
+                  type="button"
+                  onClick={() => handleDelete(editing)}
+                  className="w-full flex items-center justify-center gap-2 py-2 text-sm font-semibold text-red-500"
+                >
+                  <Trash2 size={16} /> {T('Supprimer')}
+                </button>
+              )}
+              <button onClick={handleSave} className="btn-primary w-full">{T('Enregistrer')}</button>
             </div>
           </div>
         </>
