@@ -1,13 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Cloud } from 'lucide-react'
-import { getClientId, preloadGoogle, setClientId } from '../sync/drive'
+import { preloadGoogle } from '../sync/drive'
 import { connect, disconnect, syncNow, useSync } from '../sync/engine'
 
 export default function SyncCard() {
   const sync = useSync()
-  const [clientId, setId] = useState(getClientId)
-  const [askId, setAskId] = useState(() => !getClientId())
-  const valid = /^[\w-]+\.apps\.googleusercontent\.com$/.test(clientId.trim())
   const needsLogin = sync.status === 'off' || sync.status === 'reauth'
 
   useEffect(() => { if (needsLogin) preloadGoogle().catch(() => {}) }, [needsLogin])
@@ -20,12 +17,6 @@ export default function SyncCard() {
     reauth: 'Google demande de confirmer la connexion. Tes saisies sont gardées ici en attendant.',
     error: 'La synchronisation a échoué. Tes saisies sont gardées ici.',
   }[sync.status]
-
-  function login() {
-    setClientId(clientId)
-    setAskId(false)
-    connect()
-  }
 
   return (
     <div className="card p-4 space-y-3">
@@ -40,27 +31,16 @@ export default function SyncCard() {
         </p>
       )}
 
-      {needsLogin && askId && (
-        <label className="block text-sm text-gray-500">
-          Identifiant client Google (le même que dans Scores)
-          <input
-            className="field" autoCapitalize="off" autoCorrect="off" spellCheck={false}
-            placeholder="xxxx.apps.googleusercontent.com"
-            value={clientId} onChange={e => setId(e.target.value)}
-          />
-        </label>
-      )}
       {needsLogin ? (
-        <button className="btn-primary w-full disabled:opacity-50" disabled={!valid} onClick={login}>
+        <button className="btn-primary w-full" onClick={() => connect()}>
           {sync.status === 'reauth' ? 'Reconnecter' : 'Se connecter avec Google'}
         </button>
       ) : (
         <button className="btn-secondary w-full" onClick={() => syncNow()}>Synchroniser maintenant</button>
       )}
-      <div className="flex justify-center gap-5 text-sm text-gray-400">
-        {needsLogin && !askId && <button className="py-2" onClick={() => setAskId(true)}>Changer d’identifiant</button>}
-        {sync.status !== 'off' && <button className="py-2" onClick={disconnect}>Se déconnecter</button>}
-      </div>
+      {sync.status !== 'off' && (
+        <button className="block mx-auto py-2 text-sm text-gray-400" onClick={disconnect}>Se déconnecter</button>
+      )}
     </div>
   )
 }
