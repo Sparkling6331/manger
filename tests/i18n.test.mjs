@@ -48,3 +48,20 @@ test('translated foods exist in the seed, and stay distinct', () => {
     }
   })
 })
+
+// Public pages: the same in every language, section by section, with the same links.
+test('public pages match in every language', () => {
+  const year = html => html.match(/class="date">[^<]*(\d{4})</)?.[1]
+  const day = html => html.match(/class="date">[^<]*?(\d{1,2})\D/)?.[1]
+  const shape = html => [...html.replace(/<section lang="en"[\s\S]*?<\/section>/, '').match(/<main>[\s\S]*<\/main>/)[0]
+    .replace(/<p class="date">[^<]*<\/p>/g, '').matchAll(/<(h1|h2|ul|li|p|a|strong|code)\b/g)].map(m => m[1]).join(' ')
+  for (const page of ['presentation', 'confidentialite', 'conditions']) {
+    const french = readFileSync(new globalThis.URL(`../public/${page}.html`, import.meta.url), 'utf8')
+    for (const code of ['en', 'es', 'de', 'it', 'pt']) {
+      const html = readFileSync(new globalThis.URL(`../public/${code}/${page}.html`, import.meta.url), 'utf8')
+      assert.equal(shape(html), shape(french), `${code}/${page}`)
+      assert.equal(day(html) + year(html), day(french) + year(french), `${code}/${page} : date`)
+      assert.equal(html.match(/hreflang=/g).length, 12, `${code}/${page} : langues`)
+    }
+  }
+})

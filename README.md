@@ -36,6 +36,7 @@ Français, anglais, espagnol, allemand, italien et portugais du Brésil. L'app s
 
 - Dans le code, le texte français sert de clé : `T('Étape {0} sur {1}', 1, 3)`. Les traductions sont dans `src/lang/<langue>.json`, et un texte sans traduction reste en français.
 - `src/lang/foods.json` traduit les noms des aliments fournis avec l'app. La base garde le nom français ; `foodName()` traduit à l'affichage. Les noms saisis par la personne ne sont jamais traduits.
+- Les pages publiques (présentation, confidentialité, conditions) sont dans `public/` en français et dans `public/<langue>/` pour les autres. Modifier une page, c'est modifier les six, date comprise. Les adresses françaises sont déclarées chez Google : ne pas les changer.
 - `npm test` échoue s'il manque une traduction ou s'il en reste une inutilisée.
 
 ## Versions et mises à jour
