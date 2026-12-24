@@ -44,7 +44,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2}'],
         // The public pages are always read online, so that they are never out of date.
-        globIgnores: ['version.json', 'presentation.html', 'confidentialite.html', 'conditions.html', 'pages.css', 'logo-120.png'],
+        globIgnores: ['version.json', 'presentation.html', 'confidentialite.html', 'conditions.html', '{en,es,de,it,pt}/*.html', 'pages.css', 'logo-120.png'],
         navigateFallbackDenylist: [/\.html$/],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },

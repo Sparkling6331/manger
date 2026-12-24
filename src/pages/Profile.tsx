@@ -473,7 +473,7 @@ export default function Profile() {
       <p className="text-center text-xs text-gray-400">{T('Manger · v{0}', APP_VERSION)}</p>
       <p className="text-center text-xs text-gray-400">
         {[['presentation', T('Présentation')], ['confidentialite', T('Confidentialité')], ['conditions', T('Conditions')]].map(([page, label], i) => (
-          <span key={page}>{i > 0 && ' · '}<a className="underline inline-block py-2" href={`${import.meta.env.BASE_URL}${page}.html`}>{label}</a></span>
+          <span key={page}>{i > 0 && ' · '}<a className="underline inline-block py-2" href={`${import.meta.env.BASE_URL}${lang === 'fr' ? '' : `${lang}/`}${page}.html`}>{label}</a></span>
         ))}
       </p>
     </div>
