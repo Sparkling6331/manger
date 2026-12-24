@@ -1,3 +1,4 @@
+import { T } from '../i18n.ts'
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { X } from 'lucide-react'
@@ -18,19 +19,19 @@ export default function Coach() {
     const last = tour.at === TOURS[tour.id].length - 1
     // Someone who wanders off keeps the thread: the bar offers the way back.
     if (pathname !== step.path) advice = { text: step.text, go: step.path }
-    else advice = { text: step.text, target: step.target, end: last ? 'Terminer' : undefined, skip: last ? 0 : skip }
+    else advice = { text: step.text, target: step.target, end: last ? T('Terminer') : undefined, skip: last ? 0 : skip }
   }
   else if (mode === 'run' && ready) {
-    if (!next) advice = { text: 'Bravo, tu sais l’essentiel ! L’aide reste dans ton profil.', end: 'C’est compris' }
+    if (!next) advice = { text: T('Bravo, tu sais l’essentiel ! L’aide reste dans ton profil.'), end: T('C’est compris') }
     else if (next.id === 'food') advice = pathname === '/'
-      ? { text: 'Touche « Ajouter » pour noter ce que tu as mangé.', target: 'add' }
-      : { text: 'Note un premier aliment depuis l’écran Repas.', go: '/' }
+      ? { text: T('Touche « Ajouter » pour noter ce que tu as mangé.'), target: 'add' }
+      : { text: T('Note un premier aliment depuis l’écran Repas.'), go: '/' }
     else if (next.id === 'goals') advice = pathname === '/profile'
-      ? { text: 'Remplis ces cases : tes besoins se calculent seuls. Puis touche « Enregistrer ».', target: 'goals' }
-      : { text: 'Bien ! Maintenant, règle tes objectifs.', go: '/profile' }
+      ? { text: T('Remplis ces cases : tes besoins se calculent seuls. Puis touche « Enregistrer ».'), target: 'goals' }
+      : { text: T('Bien ! Maintenant, règle tes objectifs.'), go: '/profile' }
     else advice = pathname === '/profile'
-      ? { text: 'Connecte ton Google Drive pour ne rien perdre. C’est facultatif.', target: 'drive', later: true }
-      : { text: 'Dernière étape : mettre tes repas à l’abri.', go: '/profile' }
+      ? { text: T('Connecte ton Google Drive pour ne rien perdre. C’est facultatif.'), target: 'drive', later: true }
+      : { text: T('Dernière étape : mettre tes repas à l’abri.'), go: '/profile' }
   }
 
   const target = advice?.target
@@ -53,15 +54,15 @@ export default function Coach() {
   return (
     <div className="coach-bar">
       <div role="status" className="flex-1 min-w-0 py-1">
-        {place > 0 && total > 1 && <span className="block text-xs font-bold text-lime">Étape {place} sur {total}</span>}
+        {place > 0 && total > 1 && <span className="block text-xs font-bold text-lime">{T('Étape {0} sur {1}', place, total)}</span>}
         <span className="block leading-snug">{advice.text}</span>
       </div>
-      {advice.go && <button className="coach-go" onClick={() => navigate(advice.go!)}>Y aller</button>}
+      {advice.go && <button className="coach-go" onClick={() => navigate(advice.go!)}>{T('Y aller')}</button>}
       {advice.end && <button className="coach-go" onClick={close}>{advice.end}</button>}
-      {!!advice.skip && <button className="coach-go" onClick={() => forward(advice.skip!)}>Suivant</button>}
-      {advice.later && <button className="coach-go" onClick={stopGuide}>Plus tard</button>}
+      {!!advice.skip && <button className="coach-go" onClick={() => forward(advice.skip!)}>{T('Suivant')}</button>}
+      {advice.later && <button className="coach-go" onClick={stopGuide}>{T('Plus tard')}</button>}
       {!advice.end && !advice.later && (
-        <button aria-label="Arrêter le guide" className="w-11 h-11 grid place-items-center shrink-0 text-white/80" onClick={close}><X size={19} /></button>
+        <button aria-label={T('Arrêter le guide')} className="w-11 h-11 grid place-items-center shrink-0 text-white/80" onClick={close}><X size={19} /></button>
       )}
     </div>
   )

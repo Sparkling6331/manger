@@ -1,3 +1,4 @@
+import { T, foodName } from '../i18n.ts'
 import { useState, useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Plus, Trash2, ChevronLeft, Pencil, Search } from 'lucide-react'
@@ -53,7 +54,7 @@ export default function Foods() {
     if (!foods) return []
     if (!searchQuery.trim()) return foods
     const q = searchQuery.toLowerCase()
-    return foods.filter(f => f.name.toLowerCase().includes(q))
+    return foods.filter(f => foodName(f.name).toLowerCase().includes(q))
   }, [foods, searchQuery])
 
   function openCreate() {
@@ -65,7 +66,7 @@ export default function Foods() {
   function openEdit(food: Food) {
     setEditingFood(food)
     setForm({
-      name: food.name,
+      name: foodName(food.name),
       category: food.category,
       unitMode: food.unit === 1 ? 'portion' : '100g',
       portionLabel: food.portionLabel ?? '',
@@ -78,11 +79,13 @@ export default function Foods() {
   }
 
   async function handleSave() {
-    const name = form.name.trim()
+    const typed = form.name.trim()
+    // A name left as it was displayed keeps its stored form.
+    const name = editingFood && typed === foodName(editingFood.name) ? editingFood.name : typed
     if (!name) return
 
     const unit = form.unitMode === 'portion' ? 1 : 100
-    const portionLabel = form.unitMode === 'portion' ? (form.portionLabel.trim() || 'portion') : undefined
+    const portionLabel = form.unitMode === 'portion' ? (form.portionLabel.trim() || T('portion')) : undefined
     const foodData = {
       name,
       unit,
@@ -104,7 +107,7 @@ export default function Foods() {
   }
 
   async function handleDelete(food: Food) {
-    if (!window.confirm(`Supprimer « ${food.name} » de l'index ?`)) return
+    if (!window.confirm(T('Supprimer « {0} » de l\'index ?', foodName(food.name)))) return
     await db.foods.delete(food.id)
   }
 
@@ -115,8 +118,8 @@ export default function Foods() {
 
   if (view === 'form') {
     const perLabel = form.unitMode === 'portion'
-      ? `par ${form.portionLabel.trim() || 'portion'}`
-      : 'pour 100g'
+      ? T('par {0}', form.portionLabel.trim() || T('portion'))
+      : T('pour 100g')
 
     return (
       <div className="flex flex-col min-h-dvh bg-page">
@@ -128,23 +131,19 @@ export default function Foods() {
             <ChevronLeft size={22} />
           </button>
           <h1 className="flex-1 text-base font-semibold text-gray-800">
-            {editingFood ? "Modifier l'aliment" : 'Nouvel aliment'}
+            {editingFood ? T('Modifier l\'aliment') : T('Nouvel aliment')}
           </h1>
           <button
             onClick={handleSave}
             disabled={!form.name.trim()}
             className="bg-accent text-on-accent text-sm font-semibold px-4 py-2 rounded-xl disabled:opacity-40"
-          >
-            Enregistrer
-          </button>
+          >{T('Enregistrer')}</button>
         </div>
 
         <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4 pb-8">
           <div className="card p-4 space-y-4">
             <div>
-              <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">
-                Nom
-              </label>
+              <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">{T('Nom')}</label>
               <input
                 autoFocus
                 type="text"
@@ -155,9 +154,7 @@ export default function Foods() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">
-                Catégorie
-              </label>
+              <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">{T('Catégorie')}</label>
               <div className="flex gap-2 flex-wrap">
                 {['local', 'off', 'recipe'].map(cat => (
                   <button
@@ -179,35 +176,27 @@ export default function Foods() {
 
           <div className="card p-4 space-y-4">
             <div>
-              <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-2">
-                Type de portion
-              </label>
+              <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-2">{T('Type de portion')}</label>
               <div className="flex rounded-xl border border-gray-200 overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setForm(f => ({ ...f, unitMode: '100g' }))}
                   className={`flex-1 py-3 text-sm font-medium transition-colors ${form.unitMode === '100g' ? 'bg-accent text-on-accent' : 'text-gray-600 active:bg-gray-50'}`}
-                >
-                  Pour 100g
-                </button>
+                >{T('Pour 100g')}</button>
                 <button
                   type="button"
                   onClick={() => setForm(f => ({ ...f, unitMode: 'portion' }))}
                   className={`flex-1 py-3 text-sm font-medium transition-colors ${form.unitMode === 'portion' ? 'bg-accent text-on-accent' : 'text-gray-600 active:bg-gray-50'}`}
-                >
-                  Par portion
-                </button>
+                >{T('Par portion')}</button>
               </div>
             </div>
 
             {form.unitMode === 'portion' && (
               <div>
-                <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">
-                  Nom de la portion
-                </label>
+                <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">{T('Nom de la portion')}</label>
                 <input
                   type="text"
-                  placeholder="part, tranche, biscuit…"
+                  placeholder={T('part, tranche, biscuit…')}
                   className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base outline-none focus:border-green-400 transition-colors"
                   value={form.portionLabel}
                   onChange={e => setForm(f => ({ ...f, portionLabel: e.target.value }))}
@@ -217,14 +206,14 @@ export default function Foods() {
 
             <div>
               <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-2">
-                Valeurs <span className="normal-case font-normal text-gray-400">{perLabel}</span>
+                {T('Valeurs')} <span className="normal-case font-normal text-gray-400">{perLabel}</span>
               </label>
               <div className="grid grid-cols-2 gap-3">
                 {([
-                  { key: 'calories', label: 'Calories', unit: 'kcal' },
-                  { key: 'proteins', label: 'Protéines', unit: 'g' },
-                  { key: 'carbs',    label: 'Glucides',  unit: 'g' },
-                  { key: 'fats',     label: 'Lipides',   unit: 'g' },
+                  { key: 'calories', label: T('Calories'), unit: T('kcal') },
+                  { key: 'proteins', label: T('Protéines'), unit: 'g' },
+                  { key: 'carbs',    label: T('Glucides'),  unit: 'g' },
+                  { key: 'fats',     label: T('Lipides'),   unit: 'g' },
                 ] as const).map(({ key, label, unit }) => (
                   <div key={key}>
                     <label className="text-xs text-gray-500">{label}</label>
@@ -257,13 +246,13 @@ export default function Foods() {
         >
           <ChevronLeft size={22} />
         </button>
-        <h1 className="flex-1 page-title">Index des aliments</h1>
+        <h1 className="flex-1 min-w-0 page-title max-[359px]:!text-2xl">{T('Index des aliments')}</h1>
         <button
           onClick={openCreate}
-          className="flex items-center gap-2 bg-accent text-on-accent text-sm font-semibold px-4 py-2.5 rounded-2xl"
+          className="shrink-0 flex items-center gap-2 bg-accent text-on-accent text-sm font-semibold px-4 py-2.5 rounded-2xl"
         >
           <Plus size={16} />
-          Ajouter
+          {T('Ajouter')}
         </button>
       </div>
 
@@ -271,7 +260,7 @@ export default function Foods() {
         <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
         <input
           type="text"
-          placeholder="Rechercher dans l'index…"
+          placeholder={T('Rechercher dans l\'index…')}
           className="w-full bg-card border border-gray-200 rounded-2xl pl-9 pr-4 py-3 text-base outline-none focus:border-green-400 transition-colors shadow-sm"
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
@@ -280,16 +269,16 @@ export default function Foods() {
 
       {foods !== undefined && (
         <p className="text-xs text-gray-400">
-          {filtered.length} aliment{filtered.length !== 1 ? 's' : ''}
-          {searchQuery && foods.length !== filtered.length ? ` sur ${foods.length}` : ''}
+          {filtered.length !== 1 ? T('{0} aliments', filtered.length) : T('1 aliment')}
+          {searchQuery && foods.length !== filtered.length ? ` ${T('sur {0}', foods.length)}` : ''}
         </p>
       )}
 
       {foods?.length === 0 && (
         <div className="text-center py-16 text-gray-400">
           <p className="text-4xl mb-2">🥗</p>
-          <p>Index vide.</p>
-          <p className="text-sm">Ajoute tes premiers aliments.</p>
+          <p>{T('Index vide.')}</p>
+          <p className="text-sm">{T('Ajoute tes premiers aliments.')}</p>
         </div>
       )}
 
@@ -298,13 +287,13 @@ export default function Foods() {
           <div key={food.id} className="bg-card rounded-2xl px-4 py-3 shadow-sm flex items-center gap-2">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-0.5">
-                <p className="text-sm font-medium text-gray-800 truncate">{food.name}</p>
+                <p className="text-sm font-medium text-gray-800 truncate">{foodName(food.name)}</p>
                 <span className={`shrink-0 text-[10px] font-medium px-1.5 py-0.5 rounded-md ${CATEGORY_COLORS[food.category] ?? 'bg-gray-100 text-gray-500'}`}>
-                  {food.category}
+                  {foodName(food.category)}
                 </span>
               </div>
               <p className="text-xs text-gray-400">
-                {food.calories} kcal · P:{food.proteins}g G:{food.carbs}g L:{food.fats}g
+                {T('{0} kcal · P:{1}g G:{2}g L:{3}g', food.calories, food.proteins, food.carbs, food.fats)}
                 <span className="text-gray-300 ml-1">{perUnitLabel(food)}</span>
               </p>
             </div>

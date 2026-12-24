@@ -1,10 +1,12 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { parseBase, type ProductBase } from './foodSearch'
+import { lang } from './i18n.ts'
 
 // The products live in their own cache, apart from the app files, so that a monthly
 // refresh reaches the device in the background without a new version of the app.
+// Each language has its own: the products sold where it is spoken, named in that language.
 const CACHE = 'manger-products'
-const FILE = `${import.meta.env.BASE_URL}products.txt`
+const FILE = `${import.meta.env.BASE_URL}products${lang === 'fr' ? '' : `-${lang}`}.txt`
 
 type State = ProductBase | 'loading' | 'failed'
 
@@ -30,7 +32,10 @@ async function download(date: string): Promise<string> {
     retryAt = Date.now() + RETRY_DELAY
     throw new Error('Unexpected product file')
   }
-  await (await caches.open(CACHE)).put(FILE, new Response(text)).catch(() => { /* No space left: used for this session only. */ })
+  const cache = await caches.open(CACHE)
+  await cache.put(FILE, new Response(text)).catch(() => { /* No space left: used for this session only. */ })
+  // Only the language in use is worth its place on the device.
+  for (const old of await cache.keys()) if (new URL(old.url).pathname !== FILE) await cache.delete(old)
   return text
 }
 

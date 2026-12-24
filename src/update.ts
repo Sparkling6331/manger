@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
+import { lang } from './i18n.ts'
 import { refreshProducts } from './productBase'
 
 export const APP_VERSION = __APP_VERSION__
@@ -30,7 +31,8 @@ async function check() {
     // version.json is kept out of the offline cache, so this always asks the site.
     const res = await fetch(`${import.meta.env.BASE_URL}version.json?t=${Date.now()}`, { cache: 'no-store' })
     if (!res.ok) return
-    const { version, products } = await res.json()
+    const { version, productDates } = await res.json()
+    const products = productDates?.[lang]
     if (/^\d{4}-\d\d-\d\d$/.test(products)) refreshProducts(products)
     if (!/^\d+\.\d+\.\d+$/.test(version) || !isNewer(version, APP_VERSION) || version === available) return
     available = version

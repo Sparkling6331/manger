@@ -1,3 +1,4 @@
+import { T } from '../i18n.ts'
 import { SYNC_TABLES, emptyPer, type Deleted, type Snapshot, type SyncRow, type Tables } from './types.ts'
 
 const stamp = (r: SyncRow) => r.updatedAt ?? 0
@@ -64,12 +65,12 @@ export function forUpload(s: Snapshot): Snapshot {
 
 export function parseSnapshot(text: string): Snapshot {
   let d: Snapshot
-  try { d = JSON.parse(text) } catch { throw new Error('Le fichier Drive est illisible. Rien n’a été modifié.') }
-  if (d?.app !== 'manger' || !d.tables || !d.deleted) throw new Error('Le fichier Drive n’est pas un fichier Manger.')
-  if (d.version !== 1) throw new Error('Le fichier Drive vient d’une version plus récente. Recharge l’application.')
+  try { d = JSON.parse(text) } catch { throw new Error(T('Le fichier Drive est illisible. Rien n’a été modifié.')) }
+  if (d?.app !== 'manger' || !d.tables || !d.deleted) throw new Error(T('Le fichier Drive n’est pas un fichier Manger.'))
+  if (d.version !== 1) throw new Error(T('Le fichier Drive vient d’une version plus récente. Recharge l’application.'))
   for (const t of SYNC_TABLES) {
     if (!Array.isArray(d.tables[t]) || !d.tables[t].every(r => Number.isFinite(r?.id))) {
-      throw new Error('Le fichier Drive est incomplet. Rien n’a été modifié.')
+      throw new Error(T('Le fichier Drive est incomplet. Rien n’a été modifié.'))
     }
     d.deleted[t] ??= {}
   }

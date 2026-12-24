@@ -5,7 +5,11 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import pkg from './package.json' with { type: 'json' }
 
-const products = readFileSync('public/products.txt', 'utf8').slice(0, 10)
+const dateOf = (file: string) => readFileSync(`public/${file}`, 'utf8').slice(0, 10)
+const products = dateOf('products.txt')
+// One product file per language; `products` alone, the French one, is what versions before 2.12 read.
+const productDates = Object.fromEntries([['fr', products],
+  ...['en', 'es', 'de', 'it', 'pt'].map(code => [code, dateOf(`products-${code}.txt`)])])
 
 export default defineConfig({
   base: '/manger/',
@@ -15,7 +19,7 @@ export default defineConfig({
       // Read by src/update.ts to find out that a newer version, or newer products, are online.
       name: 'version-file',
       generateBundle() {
-        this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version: pkg.version, products }) })
+        this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version: pkg.version, products, productDates }) })
       },
     },
     react(),

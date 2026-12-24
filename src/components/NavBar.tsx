@@ -1,12 +1,13 @@
+import { T } from '../i18n.ts'
 import { NavLink } from 'react-router-dom'
 import { UtensilsCrossed, CalendarDays, Scale, User, ChefHat } from 'lucide-react'
 
 const tabs = [
-  { to: '/', icon: UtensilsCrossed, label: 'Repas' },
-  { to: '/history', icon: CalendarDays, label: 'Historique' },
-  { to: '/recipes', icon: ChefHat, label: 'Recettes' },
-  { to: '/weight', icon: Scale, label: 'Poids' },
-  { to: '/profile', icon: User, label: 'Profil' },
+  { to: '/', icon: UtensilsCrossed, label: T('Repas') },
+  { to: '/history', icon: CalendarDays, label: T('Historique') },
+  { to: '/recipes', icon: ChefHat, label: T('Recettes') },
+  { to: '/weight', icon: Scale, label: T('Poids') },
+  { to: '/profile', icon: User, label: T('Profil') },
 ]
 
 export default function NavBar() {

@@ -1,3 +1,4 @@
+import { T } from '../i18n.ts'
 import type { Snapshot } from './types'
 
 const API = 'https://www.googleapis.com/drive/v3/files'
@@ -53,7 +54,7 @@ export function preloadGoogle(): Promise<void> {
     const s = document.createElement('script')
     s.src = 'https://accounts.google.com/gsi/client'
     s.onload = () => resolve()
-    s.onerror = () => { script = null; s.remove(); reject(new Error('Google est injoignable. Vérifie ta connexion.')) }
+    s.onerror = () => { script = null; s.remove(); reject(new Error(T('Google est injoignable. Vérifie ta connexion.'))) }
     document.head.append(s)
   })
   return script
@@ -68,8 +69,8 @@ export async function signIn(): Promise<void> {
       // Spares the account list when several Google accounts are open.
       login_hint: localStorage.getItem(K.account) ?? undefined,
       callback: r => {
-        if (!r.access_token) return reject(new Error('Google a refusé la connexion.'))
-        if (r.scope && !r.scope.includes('drive.file')) return reject(new Error('Coche l’accès à Google Drive pour activer la synchronisation.'))
+        if (!r.access_token) return reject(new Error(T('Google a refusé la connexion.')))
+        if (r.scope && !r.scope.includes('drive.file')) return reject(new Error(T('Coche l’accès à Google Drive pour activer la synchronisation.')))
         localStorage.setItem(K.token, JSON.stringify({
           value: r.access_token,
           client: CLIENT_ID,
@@ -79,8 +80,8 @@ export async function signIn(): Promise<void> {
         resolve()
       },
       error_callback: e => reject(new Error(e.type === 'popup_failed_to_open'
-        ? 'La fenêtre Google a été bloquée. Autorise les fenêtres pour ce site.'
-        : 'Connexion Google interrompue.')),
+        ? T('La fenêtre Google a été bloquée. Autorise les fenêtres pour ce site.')
+        : T('Connexion Google interrompue.'))),
     }).requestAccessToken({ prompt: '' })
   })
 }
@@ -94,7 +95,7 @@ export function setOwner(email: string | null) {
 
 export class OtherAccount extends Error {
   email: string
-  constructor(email: string) { super('Autre compte Google'); this.email = email }
+  constructor(email: string) { super(T('Autre compte Google')); this.email = email }
 }
 
 /** Each new access is checked once: one person's data must never go to another person's Drive. */
@@ -102,7 +103,7 @@ export async function checkAccount(): Promise<void> {
   if (storedToken()?.checked) return
   const { user } = await (await call('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)')).json()
   const email: string | undefined = user?.emailAddress
-  if (!email) throw new Error('Google n’a pas indiqué quel compte est connecté. Réessaie.')
+  if (!email) throw new Error(T('Google n’a pas indiqué quel compte est connecté. Réessaie.'))
   const known = owner()
   if (known && known !== email) throw new OtherAccount(email)
   setOwner(email)
@@ -120,7 +121,7 @@ async function call(url: string, init: RequestInit = {}): Promise<Response> {
     signal: AbortSignal.timeout(20000),
   })
   if (r.status === 401) { dropToken(); throw new AuthError() }
-  if (!r.ok) throw new Error(`Google Drive a répondu ${r.status}.`)
+  if (!r.ok) throw new Error(T('Google Drive a répondu {0}.', r.status))
   return r
 }
 
