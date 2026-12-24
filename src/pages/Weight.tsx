@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Plus, X } from 'lucide-react'
 import { db } from '../db'
+import SheetHint from '../components/SheetHint'
+import { signal } from '../guide'
 import { today, formatDateShort, isExample } from '../utils'
 
 // ── helpers ────────────────────────────────────────────────
@@ -157,6 +159,7 @@ function WeightChart({ entries, targetWeight }: ChartProps) {
 
 export default function Weight() {
   const [showAdd, setShowAdd] = useState(false)
+  useEffect(() => signal(showAdd ? 'weigh-open' : 'weigh-closed'), [showAdd])
   const [weightInput, setWeightInput] = useState('')
 
   const entries = useLiveQuery(() => db.weightEntries.orderBy('date').reverse().toArray(), [])
@@ -172,6 +175,7 @@ export default function Weight() {
     const w = parseFloat(weightInput)
     if (!w || w < 20 || w > 300) return
     await db.weightEntries.add({ date: today(), weight: w })
+    signal('weigh-saved')
     if (profile) await db.profile.update(1, { currentWeight: w })
     setWeightInput('')
     setShowAdd(false)
@@ -244,6 +248,7 @@ export default function Weight() {
             <div className="drag-handle">
               <div className="w-9 h-1 bg-gray-200 rounded-full" />
             </div>
+            <SheetHint />
             <div className="flex justify-between items-center px-4 py-4 border-b border-gray-100">
               <h2 className="font-semibold text-gray-800">Ajouter un relevé</h2>
               <button onClick={() => setShowAdd(false)} className="p-2 -mr-2 text-gray-400 active:bg-gray-100 rounded-xl">

@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Plus, Trash2, ChevronLeft, Pencil } from 'lucide-react'
 import { db } from '../db'
+import { signal } from '../guide'
 import { useUnsaved } from '../update'
 import { newId } from '../sync/identity'
 import { round } from '../utils'
@@ -25,6 +26,8 @@ export default function Recipes() {
   const [servings, setServings] = useState('1')
   const [totalWeight, setTotalWeight] = useState('')
   const [addingIngredient, setAddingIngredient] = useState(false)
+
+  useEffect(() => signal(view === 'create' ? 'recipe-open' : 'recipe-closed'), [view])
 
   const recipes = useLiveQuery(() => db.recipes.orderBy('name').toArray(), [])
 
@@ -165,6 +168,7 @@ export default function Recipes() {
       await db.foods.add({ id: newId(), ...foodData })
     }
 
+    signal('recipe-saved')
     resetCreate()
   }
 
@@ -189,6 +193,7 @@ export default function Recipes() {
             {editingRecipe ? 'Modifier la recette' : 'Nouvelle recette'}
           </h1>
           <button
+            data-guide="recipe-save"
             onClick={handleSave}
             disabled={!recipeName.trim() || ingredients.length === 0}
             className="bg-accent text-on-accent text-sm font-semibold px-4 py-2 rounded-xl disabled:opacity-40"
@@ -240,6 +245,7 @@ export default function Recipes() {
             ))}
 
             <button
+              data-guide="ingredient"
               onClick={() => setAddingIngredient(true)}
               className="w-full flex items-center gap-2 px-4 py-3 text-sm text-green-600 hover:bg-green-50 transition-colors"
             >

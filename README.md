@@ -32,7 +32,7 @@ L'app compare sa version à `version.json` sur le site : à l'ouverture, au reto
 
 - L'accueil d'une nouvelle personne montre trois étapes qui se cochent seules. « Me guider » indique à chaque écran quoi faire et entoure le bouton à toucher.
 - Une étape se déduit des données (`src/guide.ts`), jamais d'un compteur. Pour montrer un nouveau bouton : lui donner `data-guide`, et l'ajouter à la règle `[data-coach]` de `src/index.css`.
-- **Profil → Aide** (`src/pages/Help.tsx`) répond aux questions courantes. La mettre à jour quand un écran change.
+- **Profil → Aide** (`src/pages/Help.tsx`) répond aux questions courantes. « Me montrer » et « Visite complète » lancent un parcours décrit dans `src/tours.ts` ; il avance quand l'app appelle `signal()`. La mettre à jour quand un écran change.
 
 ## Développement
 

@@ -1,26 +1,25 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { X } from 'lucide-react'
-import { setTip, stopGuide, useGuide, type Tip } from '../guide'
+import { endTour, moveTour, stopGuide, useGuide } from '../guide'
+import { TOURS } from '../tours'
 
-interface Advice { text: string; target?: string; go?: string; end?: string; later?: boolean }
+interface Advice { text: string; target?: string; go?: string; end?: string; later?: boolean; skip?: number }
 
 /** Says what to do next, above the navigation bar, while the guide is running. */
 export default function Coach() {
-  const { mode, tip, ready, steps, next } = useGuide()
+  const { mode, tour, step, ready, steps, next } = useGuide()
   const { pathname } = useLocation()
   const navigate = useNavigate()
 
-  // The tip is given just before the page changes, and goes away once that page is left.
-  const arrived = useRef<Tip | null>(null)
-  useEffect(() => {
-    if (!tip) return
-    if (tip.path === pathname) arrived.current = tip
-    else if (arrived.current === tip) setTip(null)
-  }, [tip, pathname])
-
   let advice: Advice | null = null
-  if (tip) advice = tip.path === pathname ? { text: tip.text, target: tip.target, end: 'OK' } : null
+  if (tour && step) {
+    const skip = step.skip ?? 1
+    const last = tour.at === TOURS[tour.id].length - 1
+    // Someone who wanders off keeps the thread: the bar offers the way back.
+    if (pathname !== step.path) advice = { text: step.text, go: step.path }
+    else advice = { text: step.text, target: step.target, end: last ? 'Terminer' : undefined, skip: last ? 0 : skip }
+  }
   else if (mode === 'run' && ready) {
     if (!next) advice = { text: 'Bravo, tu sais l’essentiel ! L’aide reste dans ton profil.', end: 'C’est compris' }
     else if (next.id === 'food') advice = pathname === '/'
@@ -41,21 +40,28 @@ export default function Coach() {
     // The page may still be loading its data.
     const timer = setTimeout(() => document.querySelector(`[data-guide="${target}"]`)?.scrollIntoView({ block: 'nearest' }), 150)
     return () => { clearTimeout(timer); delete document.body.dataset.coach }
-  }, [target, pathname])
+  }, [target, pathname, tour])
 
   if (!advice) return null
-  const place = !tip && next ? steps.indexOf(next) + 1 : 0
+  const place = tour ? tour.at + 1 : next ? steps.indexOf(next) + 1 : 0
+  const total = tour ? TOURS[tour.id].length : steps.length
+  const close = tour ? endTour : stopGuide
+  function forward(by: number) {
+    const to = moveTour(by)
+    if (to && to.path !== pathname) navigate(to.path)
+  }
   return (
     <div className="coach-bar">
       <div role="status" className="flex-1 min-w-0 py-1">
-        {place > 0 && <span className="block text-xs font-bold text-lime">Étape {place} sur {steps.length}</span>}
+        {place > 0 && total > 1 && <span className="block text-xs font-bold text-lime">Étape {place} sur {total}</span>}
         <span className="block leading-snug">{advice.text}</span>
       </div>
       {advice.go && <button className="coach-go" onClick={() => navigate(advice.go!)}>Y aller</button>}
-      {advice.end && <button className="coach-go" onClick={tip ? () => setTip(null) : stopGuide}>{advice.end}</button>}
+      {advice.end && <button className="coach-go" onClick={close}>{advice.end}</button>}
+      {!!advice.skip && <button className="coach-go" onClick={() => forward(advice.skip!)}>Suivant</button>}
       {advice.later && <button className="coach-go" onClick={stopGuide}>Plus tard</button>}
-      {!tip && next && !advice.later && (
-        <button aria-label="Arrêter le guide" className="w-11 h-11 grid place-items-center shrink-0 text-white/80" onClick={stopGuide}><X size={19} /></button>
+      {!advice.end && !advice.later && (
+        <button aria-label="Arrêter le guide" className="w-11 h-11 grid place-items-center shrink-0 text-white/80" onClick={close}><X size={19} /></button>
       )}
     </div>
   )
