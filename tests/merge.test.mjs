@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { detectDeletions, forUpload, mergeSnapshots, parseSnapshot } from '../src/sync/merge.ts'
-import { fromBackup, newId, rekey, seedTables, stampLegacy } from '../src/sync/identity.ts'
+import { fromBackup, newId, rekey, repairedRecipes, seedTables, stampLegacy } from '../src/sync/identity.ts'
 import { emptyPer } from '../src/sync/types.ts'
 
 const snap = (meals = [], deleted = {}) => ({
@@ -81,4 +81,36 @@ test('an old backup completes the data without undoing newer edits or deletions'
   assert.deepEqual(new Set(ids(once)), new Set([a.id, c.id, 9]))
   assert.equal(once.tables.mealEntries.find(r => r.id === a.id).foodName, 'A edited')
   assert.deepEqual(mergeSnapshots(once, backup), once)
+})
+
+test('the example recipes add up, and only untouched ones are repaired', () => {
+  const recipes = seedTables().recipes
+  for (const r of recipes) {
+    if (!r.ingredients.length) continue
+    for (const k of ['calories', 'proteins', 'carbs', 'fats']) {
+      const total = r.ingredients.reduce((sum, i) => sum + i[k], 0)
+      assert.ok(Math.abs(total * (r.totalWeight ? 100 / r.totalWeight : 1 / r.servings) - r.per100g[k]) < 0.06, `${r.name} ${k}`)
+    }
+  }
+  assert.ok(recipes.every(r => r.per100g.calories > 0 && r.per100g.calories < 700))
+  assert.deepEqual(repairedRecipes(recipes), [])
+
+  const old = {
+    id: 42, name: 'Hamburger maison', per100g: { proteins: 31.217, fats: 41.793, carbs: 30.879, calories: 624.521 },
+    ingredients: [
+      ['Pain hamburger', 1.0, 4.9, 2.8, 23.1, 137.2],
+      ['Tomate', 50.0, 0.4, 0.15, 1.75, 9.95],
+      ['Fromage hamburger', 2.0, 6.4, 7.6, 2.2, 102.8],
+      ['Sauce bourguignonne', 36.0, 0.468, 16.236, 3.168, 160.668],
+      ['Steak haché 15%', 100.0, 19.0, 15.0, 0.5, 213.0],
+      ['Cornichon', 7.0, 0.049, 0.007, 0.161, 0.903],
+    ].map(([name, quantity, proteins, fats, carbs, calories]) => ({ name, quantity, proteins, fats, carbs, calories })),
+  }
+  const [local] = repairedRecipes([{ ...old, updatedAt: 0 }])
+  assert.equal(local.servings, 1)
+  assert.equal(local.id, 42)
+  assert.equal(local.updatedAt, 0)
+  assert.equal(repairedRecipes([{ ...old, updatedAt: 7 }])[0].updatedAt, 8)
+  assert.deepEqual(repairedRecipes([{ ...old, name: 'Mon hamburger', updatedAt: 9 }]), [])
+  assert.deepEqual(repairedRecipes([{ ...old, servings: 2, updatedAt: 9 }]), [])
 })
