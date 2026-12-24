@@ -36,3 +36,9 @@ npm run dev
 npm test        # Node 22.6 ou plus
 npm run build
 ```
+
+## Ouverture à d'autres personnes
+
+- Tant que le profil est celui d'exemple (`updatedAt` à 0), l'accueil invite à le remplir et l'écran Profil part de cases vides.
+- Les données d'un appareil sont liées au premier compte Google connecté. Avec un autre compte, rien n'est envoyé avant un choix explicite (`checkAccount` dans `src/sync/drive.ts`).
+- Les pages demandées par Google sont dans `public/` : `presentation.html`, `confidentialite.html`, `conditions.html`. Les mettre à jour si l'app utilise d'autres données.

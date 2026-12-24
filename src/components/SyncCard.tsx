@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Cloud } from 'lucide-react'
-import { preloadGoogle } from '../sync/drive'
-import { connect, disconnect, syncNow, useSync } from '../sync/engine'
+import { owner, preloadGoogle } from '../sync/drive'
+import { connect, disconnect, openOtherAccount, refuseOtherAccount, syncNow, useSync } from '../sync/engine'
 
 export default function SyncCard() {
   const sync = useSync()
@@ -17,6 +17,25 @@ export default function SyncCard() {
     reauth: 'Google demande de confirmer la connexion. Tes saisies sont gardées ici en attendant.',
     error: 'La synchronisation a échoué. Tes saisies sont gardées ici.',
   }[sync.status]
+
+  if (sync.otherAccount) {
+    const email = sync.otherAccount
+    return (
+      <div className="card p-4 space-y-3" role="alert">
+        <h2 className="font-display text-lg font-extrabold text-gray-800">Ce n’est pas le même compte</h2>
+        <p className="text-sm text-gray-500 break-words">
+          Cet appareil contient les données de <strong>{owner()}</strong>, et tu viens de te connecter avec <strong>{email}</strong>. Rien n’a été envoyé.
+        </p>
+        <button className="btn-primary w-full" onClick={refuseOtherAccount}>Garder les données actuelles</button>
+        <button className="btn-secondary w-full" onClick={() => openOtherAccount(email)}>Les effacer d’ici et changer de compte</button>
+        <p className="text-xs text-gray-400">
+          {sync.pending
+            ? 'Attention : des modifications ne sont pas encore dans Google Drive et seraient perdues.'
+            : 'Le fichier déjà enregistré dans le Google Drive de l’autre compte n’est pas touché.'}
+        </p>
+      </div>
+    )
+  }
 
   return (
     <div className="card p-4 space-y-3">

@@ -25,7 +25,7 @@ export default defineConfig({
       manifest: {
         name: 'Manger – Suivi alimentaire',
         short_name: 'Manger',
-        description: 'Suivi journalier de mes prises alimentaires',
+        description: 'Suivi des repas, des macros et du poids',
         theme_color: '#103d39',
         background_color: '#f8f9f4',
         display: 'standalone',
@@ -39,7 +39,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2}'],
-        globIgnores: ['version.json'],
+        // The public pages are always read online, so that they are never out of date.
+        globIgnores: ['version.json', 'presentation.html', 'confidentialite.html', 'conditions.html', 'pages.css', 'logo-120.png'],
+        navigateFallbackDenylist: [/\.html$/],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
     }),
