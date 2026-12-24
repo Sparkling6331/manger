@@ -95,7 +95,7 @@ Tartines céréales & graines 450g (La Boulangère)	292	9.8	39	9.5	515
 Lait frais naturel demi écrémé (Jaouda)	45	3.1	4.9	1.5	515
 Muesli avoine chocolat bio (Bjorg)	386	12	63	8.8	514
 St Môret	205	8.3	3	17.8	514
-Cruesli Chocolat noir (PEPSICO FRANCE)	455	8.1	57	19	512
+Cruesli Chocolat noir (Quaker)	455	8.1	57	19	512
 Brioche moins de sucre (Harry's)	322	8.5	46	10	511
 Pain de mie Bio grandes tranches farine complète sans sucres ajoutés 500g (La Boulangère)	259	8.9	41	5.5	511
 Blanc de poulet sans nitrite, avec 25% de sel en moins (Fleury Michon)	103	21	0.5	1.9	510
@@ -2897,7 +2897,7 @@ Vita Coco (FAUSER VITAQUELLWERK Kommanditgesellschaft (GmbH & Co.))	540	0	0.1	60
 Soft White (Hovis)	233	8.7	44.6	1.7	89
 Gout Bacon (Tuc)	477	8.5	66	19	89
 Petit frais	37	0	9	0	89
-Quaker Cruesli Frutta Secca (PepsiCo Nederland B.V.)	462	8.5	57	19	89
+Cruesli Frutta Secca (Quaker)	462	8.5	57	19	89
 Amora Sauce Samouraï 255g	266	0.9	7.1	26	89
 Shin Ramyun Nouilles instantanées, Piquant et épicé (Nongshim)	422	8.2	68	13	89
 Naturali (Best Foods)	449	9.4	71	13.5	89
@@ -3034,7 +3034,7 @@ Cuor di cereale cioccolato (Gullón)	438	7.8	63	15	87
 Mini bites Quinoa et Chia (GALLETAS GULLON S.A.)	479	8.2	58	22	87
 Kéfir élaboré avec du lait de vaches (EL PASTORET DE LA SEGARRA S.L.)	65	3.4	3.8	3.8	87
 Tomate frito (Hacendado)	77	1.5	11.6	3.5	87
-Cruesli Chocolate (PepsiCo Nederland B.V.)	455	8.1	57	19	87
+Cruesli Chocolate (Quaker)	455	8.1	57	19	87
 Maille Vinaigre Balsamique de Modène 25 cl	171	1.3	34	0.5	87
 Essentiel Citron, Pamplemouse et Romarin (Volvic)	2	0	0	0	87
 Petits fours financiers	452	8.1	52	22.9	87
@@ -3088,7 +3088,7 @@ Swiss Style Muesli (Weetabix Limited)	369	11.1	64.4	5.6	86
 Ketchup (Heinz)	102	1.2	23.2	0.1	86
 Céréales Extra Pepites Kellogg's Choco Noisettes	497	8	57	25	86
 Sauce tomate Bol bol (Tomato Frito)	73	1.3	8.7	3.3	86
-Sesame & Sea salt (Essa)	433	12	64.3	10	86
+Sesame & Sea salt (Essa)	409	11	62	11	86
 Buongrano (Mulino Bianco)	418	9.2	63	16	86
 Nouille instantanées saveur crevettes (Yum Yum)	75	1.3	9.2	3.6	86
 4 Brioch'Bagel (La Fournée Dorée)	330	8.9	52	9	86
@@ -3231,7 +3231,7 @@ Crème Dessert (LIDL)	83	10	7.7	1.3	84
 Vegan Fruit & Nut bars Cacahuètes, Noix De Coco & Chocolat Noir (Eat Natural)	493	10.9	44.5	28.5	84
 Babybel (Ribambel)	295	22	0.1	23	84
 Filets de maquereaux aux vin blanc et aux aromates (Nixe)	97	15	0.6	3.7	83
-Potato Wedges seasoned	131	2.1	20.8	3.9	83
+Potato Wedges seasoned (Lidl)	127	2.2	21	3.3	83
 2 panes au cabillaud (Atlantic)	215	10.6	18.1	10.6	83
 Petits Suisses (Envia)	137	9.1	3.8	9.5	83
 Le yaourt à la vanille (Nestlé)	95	3	13.1	3	83
@@ -3728,7 +3728,7 @@ Coca Cola zéro sans caféine (COCA COLA SERVICES SA/NV)	0	0	0	0	76
 Flash	300	0	74	0.2	76
 Galbani mozzarella - maxi 250g (Egidio Galbani Srl)	220	17	2	16	76
 Tosta Rica (CUETARA S.L.U.)	463	7.5	73	15	76
-Amora Moutarde Douce Verre TV	198	5.2	5.7	16	76
+AMORA Moutarde Douce Verre de Table 230g	198	5.2	5.7	16	76
 Levure chimique en poudre (Alsa)	71	0	21.4	0	76
 Avoine VÉGÉtal Sensation (Carrefour)	49	0.5	7.1	1.8	76
 Protein packed lentil cakes (Kallø)	373	26	59	1.9	76
@@ -4420,7 +4420,7 @@ Bouillon de Volaille (Carrefour BIO)	7	0.5	0.6	0.5	68
 Potiron Patate douce Châtaigne (Léa Nature)	42	0.7	7.3	0.9	68
 Lay's Paysanne saveur oignons de Roscoff caramélisé	509	6.5	55	28	68
 Blanc de poulet sans nitrite (Saint Alby)	109	21.6	0.8	2.1	68
-Classic Tomato Sauce (Mutti)	100	2	22	1	68
+Ketchup classico (Mutti)	100	2	22	1	68
 Hipro Protéines Crème dessert vanille (Danone)	77	10.2	5.9	0.8	68
 Wafers (Kiddylicious)	404	6.6	91	1	68
 Fit protein bar carmel salé (Nu3)	343	32	27	14	68
@@ -6081,7 +6081,7 @@ Cake marbré chocolat (Schär)	409	4.8	53	19	54
 Gocciole Extra Dark (Pavesi)	489	6.7	60.8	23.3	54
 Mélanges de fruits (Rostoy Selección)	53	0.3	12.8	0	54
 Gullon Maria Doroda (GALLETAS GULLON S.A.)	422	7.3	71	14	54
-Shin Kimchi Ramyun (Nongshim)	426	8.1	67	14	54
+Shin Kimchi Ramyun (Nongshim)	427	9.6	68	13	54
 Original Neapolitaner (Manner)	485	5.6	65	22	54
 Nairn's On the Go Fruit & Seed Oatcakes	440	9.6	60	15.2	54
 Crunchy Toasts Seigle complet (Carrefour)	343	11	61	2.4	54
@@ -6161,7 +6161,7 @@ Cancoillotte IGP - Pays Gourmand	155	14	0.5	11	53
 Petits pois extra fins et carottes d'aucy 530g	58	4	8.3	0	53
 Pom'Potes Pomme (Materne)	69	0.5	15	6	53
 Activia bifidus saveur vanille sans arome artificielle 125 g x16 (Danone)	92	3.6	12.6	3.1	53
-Maille Vinaigre de Xérès Réserve 50cl (GB FOODS FRANCE)	24	0.5	0.5	0	53
+Maille Vinaigre de Xérès Réserve 50cl	24	0.5	0.5	0	53
 Lentilles vertes cello (Vivien Paille)	328	25	45	1.8	53
 Lait concentré non sucré demi-écrémé (Regilait)	112	6.9	12	4	53
 Gelée Mûres (Bonne Maman)	242	0.8	59	0.1	53
@@ -6427,7 +6427,6 @@ Pâte à tartiner aux noisettes 1kg (U)	524	6.1	58	29	52
 Curcuma moulu (Ducros)	291	9.7	44.4	3.3	52
 HERTA LE BON PARIS Jambon fumé x4 - 140g	113	21	0	3.2	52
 Skyr Franboise (Siggi's)	88	8.9	8.9	1.9	52
-Amora Moutarde Douce Verre de Table 230g	198	5.2	5.7	16	52
 Nouilles de riz (Tanoshi)	351	7	79	0.5	52
 Chocolat poudre (Poulain)	74	4.1	9.5	2	52
 Crunchy cereal clusters of oats, cornflakes and rice (Quker)	458	7.1	65	17	52
@@ -8510,7 +8509,7 @@ Mousse au chocolat (DANETTE)	174	4.3	20.4	8	42
 Извара (Olympus)	90	14	4	2	42
 Ratatouille cuisinée huile olive sans sel ajout.Bio engagé d'aucy 530g	52	1.2	5.3	2.4	42
 Biscuits fourrage cacaoté (Bio Village)	491	8.4	65	21	42
-Knoppers Nuss Riegel	531	8.4	52.2	31.6	42
+Knoppers Nussriegel 5er-Pack	531	8.4	52.2	31.6	42
 Double concentré de tomates (Bio Village)	89	4.7	14	0.6	42
 Riz basmati complet 500g (U)	349	7.4	71	2.8	42
 Quiche Lorraine pur beurre (Marie)	241	8.1	18	15	42
@@ -9455,7 +9454,7 @@ Pistaches grillées & salées (BOUTON D'OR)	634	24.7	11.7	52	38
 Betteraves rouge 300g (Monique Ranou)	54	1.1	6.5	2.2	38
 Sauce basilic 420g (Fiorini)	51	1	8	1.3	38
 Yaourts natur (Paturages)	42	3.8	4.4	1	38
-RAVIOLE DU DAUPHINE 240g (Itineraire De Nos Regions)	285	14	31	12	38
+RAVIOLE DU DAUPHINE 240g (Itinéraire De Nos Régions)	291	14	31	12	38
 SAUCISSE DE MONTBELIARD CUITE x2 250g IDS (Itinéraire De Nos Régions)	322	17	0.4	28	38
 Abricots moelleux (Intermarché)	199	2.1	44	0.5	38
 EMMENTAL PORTION LP 500g (Paturages)	371	27	0.5	29	38
@@ -10615,7 +10614,7 @@ Blanco Niño Sea Salt Tortilla Chips	471	5.7	69.7	20.5	35
 Riz basmati en sachet (Lidl)	354	6.7	80.4	0.4	35
 Confiture extra 4 FRUITS ROUGES (Carrefour BIO)	243	0	58	0	35
 Pâte brisée pur beurre 250g CC (Biocoop)	348	6.1	37	19	35
-Tomate concassees bio (Markal)	23	1	3.3	0	35
+Tomate concassees bio (Luce)	23	1	3.3	0	35
 All Purpose backing mix (Lidl)	339	2.5	79.2	1	35
 Lipton pêche petite bouteille	20	0	4.6	0	35
 Gimber N°1 Original - Concentré de gingembre biologique	141	0.4	34.5	0.2	35
@@ -11770,7 +11769,7 @@ Tesco Sardines In Tomato Sauce	175	18.5	0.8	10.8	32
 BelVita Crunchy Blueberry Breakfast Biscuits	460	6	72	16	32
 Colin d'Alaska façon meunière x2 - MSC - 200g (Odyssee)	146	14	11	4.9	32
 Danette Chocolat lait (Danone)	122	3.3	19.9	3	32
-So organic (Sainsbury's)	695	1.1	6.7	73.8	32
+So organic Mayonnaise (Sainsbury's)	695	1.1	6.7	73.8	32
 Pain burger brioché x4 - 308g (U)	304	8.5	51	6.9	32
 Taboulé aux 5 légumes (Garbit)	116	4	19	1.6	32
 Jambon de Paris -25% de sel (French Style)	100	19	1.5	2	32
@@ -12037,7 +12036,7 @@ Eau (Sainte Marguerite)	0	0	0	0	31
 Jambon supérieur sans couenne 6 tranches (Monique Ranou)	107	21	0.5	2.3	31
 Spaghetti blé complet (Fiorini)	349	13.4	65	2.3	31
 Sauce tomate olive 420g (Fiorini)	81	1.4	4.7	5.7	31
-QUENELLE NATURE (6x40g) 240g (Monique Ranou)	217	5.9	14.5	14.7	31
+QUENELLE NATURE (6x40g) 240g (Monique Ranou)	217	6.3	16	14	31
 Fat printendre afh 250g (Intermarché)	237	5.8	3.3	23	31
 SHAKER Vinaigrette légère huile d'olive et tomates séchées (Bouton D'Or)	328	1	8.6	32	31
 SPAETZLE 400g (Itineraire De Nos Regions)	166	5.7	24	4.8	31
@@ -13323,6 +13322,7 @@ Sirop d'Agave Vitalité (Sunny Via)	307	0	77	0	29
 Ravioli ricotta & épinards (Giovanni Rana)	251	11	25	11	29
 Recette du Mexique 6 Wraps au blé complet (Auchan)	298	9.7	47	6	29
 Chocolat Noir Framboise Quinoa (Ethiquable)	554	8.5	42	37	29
+Le Goût Primeur (St Moret)	205	8.3	3	17.8	29
 Lait de coco (Pouce)	146	1.2	2.8	14	29
 A la grecque (YA)	171	1.4	5	16	29
 Velouté 5 légumes (Liebig)	32	0.6	3.6	1.4	29
@@ -13744,7 +13744,7 @@ Powerade montain blast zero (Cocacola)	1	1	0	0	28
 Pickers - Mini mozzarella sticks (McCain)	332	17	20	19.5	28
 Mini Gaufres au sucre perlé (Lightbody)	411	6.7	47	22	28
 El Mordjene pâte à tartiner (CEBON)	550	8	54.4	32.8	28
-Carré gourmand tomates mozza (Herta)	191	8.5	17.5	9	28
+Carré gourmand tomates mozza (Garden Gourmet)	191	8.5	17.5	9	28
 NESTLE DESSERT Pâte à tartiner 590g	544	6.5	53	33	28
 Paella (Chef Select)	96	5.6	14.7	1.3	28
 Tofu Basil (Vemondo)	129	13	1.8	7.5	28
@@ -15851,7 +15851,7 @@ Grains de Maïs Entiers (Del Monte)	48	0.8	10.4	0.8	24
 The Original Corn Chips (Frito)	571	7.1	57.1	35.7	24
 Honey Smoked Salmon & Lentil Salad (Marks & Spencer)	115	10.5	7.7	3.4	24
 Original Potato Crisps (Pringles)	536	3.5	57	32	24
-Nouilles chinoise (Ajinomoto)	161	5.9	28.6	4.3	24
+Nouilles chinoise (Ajinomoto)	161	5.9	23.9	3.6	24
 Boursin Ail & Fines Herbes	414	6.7	10.4	36.7	24
 Pain Complet Bio U	222	7	42	1.1	24
 Confiture extra Abricots (Maribel)	231	0.4	55.4	0.2	24
@@ -15952,7 +15952,7 @@ Galette bretonne - 125g (Chabrior)	472	6.9	74	16	24
 Confiture extra abricots (Paquito)	243	0.5	60	0.5	24
 6 Œufs frais de poules Elevées en Plein Air (Calibre Gros) (Volaé)	140	12.7	0.3	9.8	24
 Chicorée café (Planteur Des Tropiques)	307	11	48	0.3	24
-BEURRE TENDRE DEMI SEL bq (Pâturages)	712	0.7	0.5	80	24
+BEURRE TENDRE DEMI SEL bq (Pâturages)	736	0.7	0.9	81	24
 BEURRE BIOLOGIQUE 1/2 SEL MOULE 250g origine France (Paturages)	726	0.6	0.8	80	24
 Thon albacore au naturel tranche emboité cru 132g 93g (1/6) (Odyssee)	127	27	0	2.1	24
 Sirop Zéro saveur Menthe 75cl (Paquito)	2	0.5	0.6	0.5	24
@@ -16051,7 +16051,7 @@ Yaourt bio nature (Yogourmand)	66	3.5	5	3.5	24
 Corbeille de fruits : pomme-cerise-poire-fraise-pêche-cassis (Baïko)	99	3.4	14	3.7	24
 Filets de colin d'Alaska MSC meunière - 200g - Frais (Cité Marine)	159	13	12	6.4	24
 Lentilles Saucisses (La Réserve De Champlat)	129	8.7	6.8	6.1	24
-200g t.brulees barres de rire (Verquin)	375	0.5	81	6.1	24
+Tête brûlée (Verquin)	375	0	81	0	24
 Granini abricot	43	0.5	9.8	0.5	24
 Brassé au lait de brebis (Soignon)	107	4.3	10	5.5	24
 Pizza cuite au FEU DE BOIS chèvre (Carrefour)	244	9.3	28	10	24
@@ -16314,7 +16314,7 @@ Les biscuits formes & couleurs (GOOD GOÛT BABY)	439	6.9	72	13	24
 Les Galettes de Pont-Aven (Le Moulin Du Pivert)	512	7.3	60	26	24
 Cioccolate crispy (Isostar)	380	30	38	11	24
 Green mocktails mojito	1	0	0.2	0	24
-L’or	299	19.6	43.1	1.1	24
+L’or	291	18.5	41.9	1.1	24
 SMARTIES MINI sachet 315g (Nestlé)	467	5.3	68.5	18.4	24
 Crème de marrons boîte 1/2 500g (U)	250	1.1	59	0.5	24
 Limonade artisanale (La French)	20	0	5	0	24
@@ -17467,7 +17467,7 @@ CREME UHT 30% MG LIQUIDE BT 2x25cl (Pâturages)	294	2.2	3.8	30	22
 Sirop Zéro saveur Pêche 75cl (Paquito)	11	0.5	1.6	0.5	22
 Specialite soja chocolat x 4 (Les Mousquetaires)	103	3.4	14	1.9	22
 Veloute legumes du sud 1l (Saint Eloi)	35	0.9	3.6	1.6	22
-Sauce burger 350g (Bouton D'or)	297	1.1	14	26	22
+Sauce burger 350g (Bouton D'Or)	297	1.1	14	26	22
 Taboulé à l'oriental, Raisins secs & Menthe - Monique Ranou (barquette 1 kg)	179	4.6	22	7.6	22
 Cornichons fins bo 360g (Bouton D'or)	11	1	0.9	0	22
 Pains pour hamburger classiques (Chabrior)	276	9.3	50	3.5	22
@@ -19404,7 +19404,7 @@ BRASSE Fraise (ou) Framboise (ou) Fruits Rouges (Carrefour)	88	3.3	12	2.9	20
 CR'OCKS au chocolat au lait (Carrefour)	425	6	70	12	20
 Fromage frais aux fruits (Carrefour)	86	6.9	12	2	20
 Yaourt brassé nature au lait entier (Carrefour BIO)	67	4.3	4.7	3.4	20
-6 œufs frais plein air (Carrefour)	140	12.7	0.3	9.8	20
+6 œufs frais plein air (Carrefour)	140	12.8	0.1	9.8	20
 Bacon fumé au bois de hêtre (Carrefour)	113	21	0.5	3	20
 Poisson pané (Carrefour)	195	12	17	8.6	20
 Pâte feuilletée Sans Gluten (CARREFOUR FRANCE)	354	2.5	37	20	20
@@ -19613,7 +19613,7 @@ Oat flakes (Emco)	366	13	58	6.5	20
 Rice Cakes (Benlian)	392	8.8	80	3.5	20
 Eti Crax Kraker Cheese (Crax Extra Cheese)	470	8.6	64.1	19.4	20
 Fusilli (Cardella)	352	11.2	76.5	0.2	20
-Hunky baked granola nuts & seeds (PepsiCo Nederland B.V.)	431	9.6	71.1	10.7	20
+Hunky baked granola nuts & seeds (Quaker)	431	9.6	71.1	10.7	20
 Cookies triple chocolate (Merba)	510	5.9	59	27	20
 Cappuccino (8 dosettes) (Senseo)	37	0.4	4.6	1.8	20
 Café décaféiné (Maxwell House)	369	13.1	78.5	0.2	20
@@ -20248,7 +20248,7 @@ Taboule raisin bio (Monique Ranou)	164	3.7	24	5.2	19
 Petit beurre pépites de chocolat - 200g (Chabrior)	458	7.4	70	16	19
 Vinaigrette légère - vinaigre de vin rouge et oignons rouges - 50cl (Bouton D'Or)	376	0	4.1	40	19
 Crousti' pétales 375g - P'tits Prods (Chabrior)	383	6.1	86.6	0.8	19
-LS Le Mathurin L'élancé 200g (Salaisons Du Lignon)	255	37	1.9	11	19
+LS Le Mathurin L'élancé 200g (Monique Ranou)	255	37	1.9	11	19
 Sauce bechamel uht bq 50cl (Pâturages)	97	2.8	8	5.9	19
 Filet de colin d'alaska meuniere 400g msc (Odyssee)	143	13	10	6.3	19
 Tuiles bacon (Bouton D'Or)	509	4.4	60	27	19
@@ -21371,7 +21371,7 @@ Ppc petit pot de creme saveur vanille 4x100g (Paturages)	164	4	18	8.4	18
 LS filet de bacon fumé 15T 150g (Monique Ranou)	120	22	0.9	3.1	18
 Gâche vendéenne à la crème fraîche et pur beurre (Itineraire De Nos Regions)	378	7.2	50	16.2	18
 Anise sans alcool 1l (Pastouret)	3	0.1	0.5	0	18
-Mini gâches pur beurre *8 360g (Chabrior)	357	8.7	52	13	18
+Mini gâches pur beurre *8 360g (Chabrior)	363	8.7	52	13	18
 Figues Moelleuses (Paquito)	251	2.9	49.4	2.3	18
 FEUILLES DE BRICK PLIEES 170g (Monique Ranou)	282	5.6	60	1.9	18
 Fines Gaufrettes Chocolat Noisettes (Biscuits Panier)	489	8.4	63	22	18
@@ -22269,6 +22269,7 @@ Pépites de chocolat noir (Sainte Lucie)	512	6.5	54	28	18
 Gemüsebrühe (DmBio)	3	0.5	0.7	0.5	18
 Beurre Proteiné Cacahuete (Good Moov)	632	35	13	48	18
 Jus de pomme (Aldi)	44	0.5	10	0.5	18
+Leader chips xtrem original (Leader Food)	563	6.6	52.4	36.4	18
 Chips à l'ancienne (Auchan)	553	5.5	47	37	18
 Bouillon aux légumes (Rapunzel)	3	0.5	0.6	0	18
 Liégois Vanille De Madagascar (Bonne Maman)	138	3.4	22	4	18
@@ -22431,7 +22432,7 @@ Raspberry Flavor Shortcake Cookies (Jammie Dodgers)	429	5.6	66.7	13.9	17
 Pure huile de sésame (Yeo's)	819	0	1	91	17
 Hoisin Sauce (Lee Kum Kee)	227	1.6	52.3	2	17
 Indomie Chicken Noodles	475	8.3	61.7	21.7	17
-Kirkland Signature Steak Strips	214	32.1	17.9	1.8	17
+Kirkland Signature Steak Strips	60	9	17.9	0.5	17
 Maple syrup (Kirkland Signature)	270	0	67.2	0.1	17
 Dried Plums (Kirkland Signature)	250	2.5	60	0	17
 Original coconut water (Zico)	19	0	4.6	0	17
@@ -23725,7 +23726,6 @@ Protein-Grießpudding (Aldi)	81	8	8.8	1.5	17
 Beurre de cacahouetes caramel salé (Maribel)	607	24.4	18.6	47	17
 Pain Nordique (Auchan)	216	7.6	38	3.6	17
 Mélange équilibré (Auchan)	385	7.7	47	17	17
-Haricots Blancs (D'aucy)	74	4.8	9.4	0.8	17
 Boisson aromatisée à l’eau minérale naturelle gazéifiée	21	0.5	4.7	0.5	17
 Tabasco - Red Pepper Hot Sauce (Avery Island LA)	16	1	1.6	0.7	16
 Whole grain (Pepperidge Farm)	279	11.6	48.8	3.5	16
@@ -24727,7 +24727,7 @@ Fried chicken bucket (Food Fox GmbH)	219	15.9	13.3	11.9	16
 Douceur a base d’ « aceto balsamico di modena igp » (Monoprix)	246	1.1	57	0	16
 Pain au lait (Maitre Jean Pierre)	352	8.5	55	10.5	16
 Allumettes de bacon fumé BBC (U)	137	20	0.9	5.9	16
-Bœuf Cheddar Pizza (Lidl)	224	11	29	6.5	16
+Bœuf Cheddar Pizza (Lidl)	230	12	29	6.9	16
 PandiYò (Barilla)	432	8.5	64	18	16
 Sardinhas (Bom Petisco)	159	15	2.3	9.8	16
 Cereales (Babybio)	380	9.7	79	1.9	16
@@ -24866,7 +24866,7 @@ Tenders Chicken (Carrefour)	179	17	9.8	7.9	16
 Pays paysanne (Lay's)	514	6.2	54	30	16
 Coconut Water (Fresh Express)	150	4	6	14	16
 Truite petits légumes citron confit (Hénaff)	230	8.5	4.8	19	16
-Eti Goa Reiswafelln	454	5.5	70	16	16
+Eti Gong	454	5.5	70	16	16
 A.c.e (Carrefour)	42	0	10	0	16
 Pain de campagne épeautre (Ölz)	262	9.7	46	3.5	16
 Haricots verts (FLEURS DES CHAMPS)	16	1.1	1.8	0.5	16
@@ -25270,6 +25270,7 @@ Pistachios (Wonderful)	590	21.4	27.7	46	15
 Préparation à Pancakes Bisquick Betty Crocker Grand Format	366	7.3	73.2	3.7	15
 Barra De Granola (Nature Valley Fruit & Nut)	429	8.6	71.4	13.1	15
 Granola protein oats'n honey (Nature Valley)	491	20	63.1	10.8	15
+Cheetos Crunchy	571	7.1	53.6	35.7	15
 Soft Tortilla Wrap (M&S Food)	294	8.1	54.1	4.3	15
 Soft White (Marks & Spencers)	250	8.2	46.7	2.4	15
 Salade soja edamame et quinoa (Sainsbury's)	129	8.8	10.6	4.2	15
@@ -25337,7 +25338,7 @@ Bio yogur fresa (Milbona)	127	4.2	17.3	4.1	15
 Velouté potiron crème fraîche (Toque Du Chef)	37	0.6	5.2	1.4	15
 Shyr drink (Milbona)	53	7.4	4.9	0.2	15
 Pâte à tartiner aux noisettes et cacao avec éclats de noisettes (Italiamo)	554	6.2	53.4	34.4	15
-Bellarom (Fin CARRE)	575	7.8	48.5	37.9	15
+Bellarom (Fin CARRE)	575	8.4	47.9	38.2	15
 Flûtes feuilletées oignon ciboulettes (Rivercote)	503	11	57	25	15
 Dés de fromage aux olives (EridanousLidl)	556	7.8	0.8	58	15
 Cranberry trauben mix (Alesto)	338	1.4	75.3	0.9	15
@@ -27281,7 +27282,7 @@ Cotterley Thé vert	1	0.1	0.2	0	14
 Purée de fruits pomme poire (Paquito)	57	0.5	12	0.5	14
 YAOURT AUX FRUITS MIXES - FRUITS JAUNES 8X125G - abricot/nectarine, pêche, mangue (Paturag	91	3.5	14	2.4	14
 Tomates entières pelées au jus bio (Saint Eloi)	23	1.2	3	0.5	14
-CORNICHON EF Bouton d'Or 550g PNE	14	1.1	0.7	0.4	14
+CORNICHON EF Bouton d'Or 550g PNE	21	1.9	1.8	0.4	14
 Sable fourrage framboise (Chabrior)	471	4.1	63	22	14
 LASAGNE BOLOGNAISE 1kg (Monique Ranou)	146	6.4	14	6.9	14
 Rillettes de maquereau - 150g (Odyssee)	239	11	1.1	20	14
@@ -31372,7 +31373,7 @@ Fleur de sel de guerande (Intermarché)	1	0	0	0	12
 Roquefort aop bio 100g (Pâturages)	355	19	0	31	12
 YAB - Yaourt à boire vanille (Pâturages)	64	3	10	1.3	12
 Miel de lavande de Provence (Intermarché)	321	0.6	80.4	0	12
-Sauce Aïoli 235g (Bouton D'or)	510	0.9	5.2	54	12
+Sauce Aïoli 235g (Bouton D'Or)	510	0.9	5.2	54	12
 Pom' Noisettes dorées & moelleuses (Bouton D'Or)	181	2.6	25.1	7.1	12
 Thon entier à l'huile d'olive MSC 160g 104g (1/5) (Odyssee)	206	24	0.4	12	12
 Pastilles du bassin de Vichy - 230g (Itineraire De Nos Regions)	408	0.5	100	0.5	12
@@ -33316,6 +33317,7 @@ Paillasse du Larzac Bio	237	9.2	46	0.7	12
 6 pitas (Carrefour)	252	6.5	53	1	12
 Houmous	216	5	12	15.6	12
 Coco Water (The Coconut Collab)	19	0	4.8	0	12
+Confiture extra de myrtilles réduite en sucres (Vitabio)	162	0.1	38.5	0.2	12
 Yaos le yaourt à la grecque	129	2.6	14	6.5	12
 Mochi: Chocolate Flavor (Royal Family)	372	0.2	73	8	12
 Peach Sparkling Water (Dash)	1	0	0	0	12
@@ -34283,7 +34285,7 @@ Shortbread pur beurre (U)	526	4.5	60.8	28.9	11
 6 Crepes Bretonnes au beurre et au sucre TREMVEN	282	4.8	39	11.8	11
 Yaourt tradition lait de brebis (Biochamps)	49	6.8	4.6	0.3	11
 Riste d'aubergines (Maison Riviere)	110	1.2	7	8	11
-Feves (Priméal)	72	5.1	9.5	0.5	11
+Fèves au naturel (Priméal)	72	5.1	9.5	0.5	11
 Galettes Pur Sarrasin (Priméal)	372	11.4	70.3	3.3	11
 Velouté de champignons (Priméal)	27	0.9	3.3	0.9	11
 Velouté potiron & châtaigne (Priméal)	28	0.5	4.1	0.9	11
@@ -36055,7 +36057,7 @@ Galette de lentilles rouges (DmBio)	334	19	54	2.1	11
 Boisson végétale Noix de Coco	25	0.5	2.4	1.6	11
 Pesto vert bio (La Fourche)	391	3.3	3.7	40	11
 Lemon cake citron (Alsa)	424	5.3	56	20	11
-Myrtilles 300g provenance espagne	58	0.9	10.6	0.3	11
+Myrtilles	58	0.9	10.6	0.3	11
 Nutri protéines smart (St Rolan)	232	22.7	21	4	11
 Briochette bio* nature x8 280g (Bien)	346	8.7	49	12	11
 Hippro+ pêche-passion	59	8.3	5.5	0.4	11
@@ -36326,6 +36328,7 @@ Ginger, peach & Ginseng (Gimber)	11	0	2.7	0	11
 VEGEtal WINGS BLÉ, ÉPICES (Carrefour)	229	14	19	10	11
 Biscuit (Sondey)	476	2.2	61.4	21.7	11
 Lentilles & Compotée d'Oignons (Vivien Paille)	103	5.2	13	2.6	11
+Purée Pommes (La Vie Claire)	61	0	13	0	11
 Citrus Twister Soda (Yass)	18	0	3.3	0	11
 Choco cookies nut (Milka)	507	6.6	59	27	11
 Tagliatelles aux cèpes (Lazzaretti)	102	3.2	20	0.4	11
@@ -36424,7 +36427,6 @@ Les fondants salsifis	24	1	4.3	0.5	11
 Fromage blanc (Paysan Breton)	130	6.3	11	6.7	11
 Oat Bars Peanut (Golden Bridge)	355	10	47	13	11
 Tablette Bloc, Chocolat au Lait aux inclusions de noisettes et amandes entières (Merveille	519	9.8	43	40	11
-Myrtille	58	0.9	10.6	0.3	11
 Houmous a la libanaise aux epices zaatar (Carrefour)	309	7.6	15	23	11
 2 Galettes de Bretagne Jambon & emmental (Carrefour)	203	12	15	10	11
 NESCAFE expresso concentré vanille 500mL (Espresso)	57	3.1	7.5	1.5	11
@@ -41467,7 +41469,7 @@ Saumon fumé (TLJ)	200	23	0	12	9
 Pain brun sans gluten (Wiso)	229	3.5	37.7	5.4	9
 Boule tranchee sans gluten (Lightbody)	246	3.9	40	6	9
 Pomme bio (Cofruid’oc Mediterrannee Sa)	49	0.3	10.7	0.1	9
-Haricots verts extra fins (Bio Par Coeur)	26	1.6	3	0.2	9
+Haricots verts extra fins (Priméal)	38	2.1	4.4	0.5	9
 Bella rosés champignon	28	2.6	3.2	0.4	9
 Cancoillotte au Vin du Jura (Lehmann)	169	15	0.5	12	9
 Chorizo (Corte Del Gusto)	335	24.5	3	25	9
@@ -42244,7 +42246,7 @@ Crosta & Mollica Classic Linguette	431	10	65	14	9
 Postre de manzana y melocotón (Anela)	66	0.4	14	0.1	9
 Neapolitaner Waffeln	512	5.2	59.4	27.5	9
 Brownie Mix (Deluxe)	418	6.6	45.1	22.7	9
-Butternut squash soup (Marks & Spencer)	42	0.7	5.4	2.1	9
+Butternut squash soup (Marks & Spencers)	42	0.7	4.6	2.1	9
 Lait écrémé (Auchan)	33	3.3	4.8	0.1	9
 Sweet Chili Sauce Original (Santa Maria)	178	0	43	0.2	9
 Crunchy intense (La Vie Claire)	420	9.2	61	14	9
@@ -42755,7 +42757,7 @@ Compotes pomme poire sans sucres ajoutés (Douceur Du Verger)	48	0.5	11	0.5	9
 Brioche tressée (LES 3 MEUNIERS)	351	8.4	54	12	9
 Beurre de Cacahuètes 100% Natural (Delhaize)	608	27	12	49	9
 Velouté de potiron (Leader Price)	38	0.8	4.5	1.6	9
-Saveur agrumes (Lidl)	2	0	0.3	0	9
+Saveur agrumes (Lidl)	3	0	0	0	9
 Seafood & chicken paella (Lidl)	87	5.1	14	1.2	9
 St hubert le petit pot 230g dx	468	0	0.6	52	9
 Petit beurre tablette chocolat noir Fourré à l orange 130g (U)	458	5.9	69	20	9
@@ -42849,6 +42851,7 @@ San Carlo Piu' Rustica	500	6.9	55	27	9
 MATERNE Gourdes Onctueux Végétal Vanille de Madagascar 4x85g (Lait)	106	3	16	3.4	9
 Spuntinelle al cubo cereali (Morato)	263	8.6	41	6.5	9
 Stocks Thymian &Meersalz (Alnatura)	388	9.2	61	11	9
+Peanut Butter Cups - Minis Unwrapped (Reese's)	535	8.2	60	29	9
 Oyakata - Japanese clasic	241	4.2	26	13	9
 Khanum Butter Ghee	898	0.1	0.1	99.8	9
 Susamli cubuk (ETİ)	463	10	61	19	9
@@ -42889,6 +42892,7 @@ Pain au lait	363	9	58	10	9
 Végétal Пастет (Compass)	152	2.9	5.8	13	9
 Mini Dragées saveur citron vert orange (Amanie)	399	0	98	0.8	9
 Crème semi épaisse légère stérilisée uht 18%mg 3x20cl (U)	192	2.5	5	18	9
+NESTLE CINI-MINIS CHURROS Céréales 360g	393	7.6	75.6	5.5	9
 Chicorée nature soluble (Destination)	335	3	69	0	9
 Crunchy Peanut Butter (Maxi Nutrition)	615	28	12	49	9
 Gel 100 (Maurten)	250	0	62.5	0	9
@@ -46421,7 +46425,7 @@ Dulce De Leche (La Serenisima)	320	0	55	18.5	8
 Confiture de lait (Havanna)	305	6	55	6.5	8
 Salsa de Tomate Natural (Carozzi)	35	1.3	7.5	0	8
 Star Il Mio Brodo Di Verdure 1LT	3	0.5	1.1	0	8
-Pur arabica grains (Carte Noire)	397	14.4	40.2	15.4	8
+Pur arabica grains (Carte Noire)	341	13.9	20.3	13.9	8
 Café moulu 100% Arabica 3 x 250 g (Lavazza)	397	14.4	40.2	15.4	8
 Café en dosette souple individuelle (Carte Noire)	0	0	0	0	8
 Vitasnella Cereal Yo, Yogurt (ORO)	462	7.3	68	16	8
@@ -46968,7 +46972,7 @@ Milk chocolate Digestives (Sainsbury's)	494	6.8	65.4	22.3	8
 Jambon cuit choix (Carrefour)	134	18	2	6	8
 CROK Goût tout chocolat (Carrefour)	445	6.1	63	18	8
 Cous cous i pronti al vapore (Conserve Italia)	175	4.3	23.1	6.8	8
-Grandi classici gnocchi di patate (Il Pastaio)	154	3.9	33.6	0.4	8
+Gnocchi di patata rigati (Il Pastaio)	152	4.2	32	0.5	8
 Crema spalmabile nocciole (Selex)	528	6.1	58.4	29.2	8
 Mix max cocco (Balconi)	466	5.9	50.2	24.2	8
 Snack bean et rosemary	412	15.1	60.4	11.3	8
@@ -47481,7 +47485,6 @@ Sardinas con aceite de oliva RIBEIRA	209	24	0.5	12	8
 Fraise confiture extra (Leader Price)	242	0	60	0	8
 Verrines apéro (Guyader)	229	8.7	3.3	20	8
 Sfogliantine glassate (Dolciando)	519	6	62	27	8
-Haricots verts extra fins (Priméal)	38	2.1	4.4	0.5	8
 Barres compotes pomme fraise (U)	384	4.9	77	7.4	8
 Ricotta Fresca (Milbona)	132	7.5	3	10	8
 Lentil Soup Indian Style (Vitasia)	67	2.6	9.4	2.6	8
@@ -48160,7 +48163,7 @@ Chocolat fourré cappuccino	540	4.5	55	32	8
 Yaourt Vanille (Ferme Des Peupliers)	91	3.6	11.5	3.4	8
 Farfalles à la niçoise (Carrefour)	142	7.1	15	5.5	8
 Feigen getrocknet (Aldi)	351	3	71	2.8	8
-Pulpe fine de tomats (Cirio)	22	1.1	3.3	0.1	8
+Pulpe fine de tomates (Cirio)	22	1.1	3.3	0.1	8
 Leichter Apfel (Lidl)	17	0.5	3.9	0.5	8
 Noodles (Nestlé)	409	9.6	60.3	14.4	8
 SOUPE DE POISSON BIO 73cl (Trad P&c)	77	5.6	2.2	5.1	8
@@ -48213,7 +48216,7 @@ Barista riz coco soja (Bonneterre)	37	0.6	4.9	1.7	8
 Le cheddar	410	23	2.9	34	8
 150g lindor caramel (Lindt & Sprüngli)	620	5.1	45	46	8
 Tartinade Lentilles rouges Mangue Curry (Bonneterre)	198	4.9	14	13	8
-Rians	236	4.9	20	15	8
+L'Onctueux café 4 x 90 g (Rians)	236	4.9	20	15	8
 Colesaw - Curry (Labo Dumoulin)	48	1	3	3	8
 St moret (Savencia)	205	8.3	3	17.8	8
 Eau vertueuse de velleminfroy	0	0	0	0	8
@@ -50001,7 +50004,7 @@ Paquito 100% pour jus Douceur du matin	52	0.5	12.8	0.5	7
 Tortillas de blé 320G (Netto)	327	9.6	52	8.4	7
 8 Mini gâches pur beurre aux carreaux de chocolat Belge (Chabrior)	360	8.1	49	14	7
 Camembert bio 250g (Pâturages)	290	18	1.1	23	7
-Sauce frites 350g (Bouton D'or)	327	0.7	11	31	7
+Sauce frites 350g (Bouton D'Or)	327	0.7	11	31	7
 Look Thé Pêche Zéro PET 1,5L	1	0.1	0	0.1	7
 Tomates entières pelées- 1/2 (Netto)	20	0.9	3.4	0	7
 Puree de Tomate (Netto)	33	1.4	4.8	0.5	7
@@ -50044,7 +50047,7 @@ Soupe deshydratee poule au pot 72 g (Saint Eloi)	22	0.9	4	0.2	7
 Cacahuètes enrobées goût bacon - Crusty Nuts (Bouton D'or)	492	17	49	24	7
 Jambon paris ac 10t 450g (Monique Ranou)	146	20	0.5	7	7
 Les Gaufrettes (Fraise) (Chabrior)	347	5.1	70.9	4.4	7
-Lemon Lime Zéro sans sucres (Look)	1	0.5	0.5	0.5	7
+LOOK Lemon Lime zéro 1.5L	0	0	0	0	7
 Palmiers aux zestes de citron confits (Chabrior)	512	5.5	63	26	7
 Mafalde corte (Les Creations)	362	13	73	1.3	7
 Cookies Maxi Pépites Chocolat & amandes caramélisées (Chabrior)	513	7.7	58	27	7
@@ -53397,6 +53400,7 @@ Filet de maquereaux Citron et thym (Petit Navire)	250	19	0.6	19	7
 Le Cookie qui pépite fort (Michel Et Augustin)	493	6	56.7	25.7	7
 Ananas coco (La Delicieuse)	437	6.2	8.8	41.9	7
 Coconut Oil 100% natural (Parachute)	900	0	0	100	7
+Café Pur Arabica Moulu (Méo)	341	13.9	20.3	13.9	7
 Thunfisch-Filets im Eigenen Saft (REWE Beste Wahl)	113	27	0	0.6	7
 Gressins au romarin	397	9	64	10	7
 Jambon Serrano 14 mois affinage minimum - tranches (Del Pais)	216	30	1	10	7
@@ -53708,7 +53712,7 @@ Cornichons au vinaigre (Carrefour BIO)	20	1.3	1	0.6	7
 Rooibos thé glacé saveur pastèque et menthe (BOS)	20	0	5	0	7
 Quinoa aux 3 legumineuses et jus de citron vert (Lidl)	141	4.2	16.2	5.7	7
 Fondants pesto (La Fabrique Du Végétal)	235	13	17	12	7
-Coffret dégustation - Crèmes glacées et sorbets (Thiriet)	224	4.8	22	13	7
+Coffret degustations cremes glacées et sorbets (Thiriet)	208	4.6	20	12	7
 Pesto rosso (Saclà)	296	4.1	7.9	27	7
 Lait cœur de lait (Auchan)	559	7.7	54	35	7
 Filets de limande du Nord MSC enrobage meunière bio - 200g - Frais (Cité Marine)	170	12	17	6.1	7
@@ -56543,7 +56547,7 @@ Le gratin dauphinois (MONIQUE RANOU)	70	1.6	11.1	2.2	6
 Ketchup épicé (Bouton D'or)	111	1.6	25	0.1	6
 Bouton d'or pom' sautées (Saint Eloi)	113	2.2	18.7	3.3	6
 Tablette bloc chocolat au lait aux amandes caramélisées pointe de sel - 200g (Ivoria)	540	8.8	55	31	6
-ANANAS EN MORCEAUX AU JUS D'ANANAS - boîte 3/4 (Paquito)	46	0	11	0	6
+ANANAS EN MORCEAUX AU JUS D'ANANAS - boîte 3/4 (Paquito)	55	0.4	13	0	6
 LS Saucisse La courbe - La saucisse sèche 300g (Monique Ranou)	411	28	2.7	32	6
 LAIT CHOCOLATE BQ 6X20CL - P'tits Prods (Intermarché)	51	3.5	8.2	0.5	6
 Sauce hollandaise 32g (Bouton D'or)	163	1.6	5.6	14.7	6
@@ -59995,7 +59999,3 @@ Orange Confites (Chevaliers D'Argouges)	405	4	51	18	6
 Mélange graines de courge et tournesol pignon goji (Sun)	591	22	20	45	6
 Feta (Natur Pur)	290	16	0.2	25	6
 Yaourt au sucre de canne (U)	86	3.1	11	3.3	6
-Gambas décortiquées cuites réfrigérées, fermes et croquantes (Monoprix Gourmet)	81	19	0	0.5	6
-Pain bruschetta, 4 parts (Gardapan)	271	9.3	49.6	3.3	6
-Flower power (Clipper)	1	0.1	0.2	0	6
-Galette alla quinoa (Penny)	386	7.4	83.2	2.1	6
