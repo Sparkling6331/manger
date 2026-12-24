@@ -3,11 +3,12 @@ import Dexie from 'dexie'
 import { db, fromSync, onLocalChange } from '../db'
 import * as drive from './drive'
 import { canonical, detectDeletions, forUpload, mergeSnapshots, parseSnapshot } from './merge'
+import { seedTables } from './identity'
 import { SYNC_TABLES, emptyPer, type Deleted, type Snapshot, type SyncRow, type Tables } from './types'
 
 export type SyncStatus = 'off' | 'syncing' | 'ok' | 'offline' | 'reauth' | 'error'
 export const needsAction = (s: SyncStatus) => s === 'off' || s === 'reauth' || s === 'error'
-export interface SyncState { status: SyncStatus; pending: boolean; lastSync: number | null; message?: string }
+export interface SyncState { status: SyncStatus; pending: boolean; lastSync: number | null; message?: string; otherAccount?: string }
 
 const PENDING = 'manger.pending'
 const LAST = 'manger.lastSync'
@@ -20,7 +21,7 @@ let state: SyncState = {
 }
 const listeners = new Set<() => void>()
 function setState(patch: Partial<SyncState>) {
-  state = { ...state, message: undefined, ...patch }
+  state = { ...state, message: undefined, otherAccount: undefined, ...patch }
   listeners.forEach(fn => fn())
 }
 export function useSync(): SyncState {
@@ -72,6 +73,7 @@ let edits = 0
 let running: Promise<void> | null = null
 
 async function exchange(): Promise<void> {
+  await drive.checkAccount()
   const editsAtStart = edits
   let extras: string[] = []
   if (!fileId) {
@@ -142,6 +144,7 @@ function renew(): Promise<void> {
 export function syncNow(): Promise<void> {
   if (!drive.isLinked()) { setState({ status: 'off' }); return Promise.resolve() }
   if (running) return running
+  if (state.otherAccount) return Promise.resolve() // waits for the choice made in SyncCard
   if (!navigator.onLine) { setState({ status: 'offline' }); return Promise.resolve() }
   if (!drive.hasToken()) return renew()
   // A quiet check should not make the indicator blink every few seconds.
@@ -150,6 +153,7 @@ export function syncNow(): Promise<void> {
     .catch(e => {
       fileId = null
       if (!drive.isLinked()) setState({ status: 'off' })
+      else if (e instanceof drive.OtherAccount) setState({ status: 'reauth', otherAccount: e.email })
       else if (e instanceof drive.AuthError) { running = null; return renew() }
       else if (!navigator.onLine || e instanceof TypeError || e?.name === 'TimeoutError') setState({ status: 'offline' })
       else setState({ status: 'error', message: e instanceof Error ? e.message : 'Synchronisation impossible.' })
@@ -173,8 +177,8 @@ export async function connect(): Promise<void> {
   try {
     await drive.signIn()
     lastRenewal = 0
+    if (state.otherAccount) setState({})
     await syncNow()
-    drive.rememberAccount().catch(() => {})
   } catch (e) {
     setState({ status: drive.isLinked() ? 'reauth' : 'off', message: e instanceof Error ? e.message : 'Connexion impossible.' })
   }
@@ -184,6 +188,45 @@ export function disconnect() {
   drive.unlink()
   fileId = null
   lastRev = null
+  setState({ status: 'off' })
+}
+
+/** Back to a new installation. Nothing is deleted in Google Drive. */
+async function clearDevice(): Promise<void> {
+  clearTimeout(timer)
+  await db.transaction('rw', [...tables, db.syncMeta], async () => {
+    fromSync.add(Dexie.currentTransaction)
+    await db.syncMeta.clear()
+    const seed = seedTables()
+    for (const t of SYNC_TABLES) {
+      await db.table(t).clear()
+      await db.table(t).bulkPut(seed[t])
+    }
+  })
+  fileId = null
+  lastRev = null
+  localStorage.removeItem(PENDING)
+  localStorage.removeItem(LAST)
+  setState({ status: 'off', pending: false, lastSync: null })
+}
+
+export async function eraseDevice(): Promise<void> {
+  drive.unlink()
+  await running?.catch(() => {})
+  drive.setOwner(null)
+  await clearDevice()
+}
+
+/** Replaces what is on this device with the data of the account that just signed in. */
+export async function openOtherAccount(email: string): Promise<void> {
+  await clearDevice()
+  drive.setOwner(email)
+  await syncNow()
+}
+
+/** Forgets the account that just signed in. The data on this device does not change. */
+export function refuseOtherAccount(): void {
+  drive.unlink()
   setState({ status: 'off' })
 }
 

@@ -6,9 +6,10 @@ import { Plus, X, ChevronLeft, ChevronRight, Copy, Trash2 } from 'lucide-react'
 import { db } from '../db'
 import { dismissToast, toast } from '../toast'
 import { needsAction, useSync } from '../sync/engine'
-import { DEFAULT_GOALS, today, shiftDate, formatDateLong, formatDateMedium, sumEntries, round, vibrate } from '../utils'
+import { DEFAULT_GOALS, isExample, today, shiftDate, formatDateLong, formatDateMedium, sumEntries, round, vibrate } from '../utils'
 import SwipeableRow from '../components/SwipeableRow'
 import SyncPill from '../components/SyncPill'
+import Welcome from '../components/Welcome'
 import { MEAL_META, MEAL_ORDER, type MealType, type MealEntry } from '../types'
 import MacroProgress from '../components/MacroProgress'
 import FoodSearch from '../components/FoodSearch'
@@ -177,6 +178,7 @@ export default function Today() {
       </header>
 
       <div className="px-4 pt-4 space-y-3 rise">
+        {isExample(profile) && <Welcome />}
         {MEAL_ORDER.map(meal => {
           const meta = MEAL_META[meal]
           const mealEntries = (entries ?? []).filter(e => e.meal === meal)

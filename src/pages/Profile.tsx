@@ -6,10 +6,10 @@ import { db } from '../db'
 import { APP_VERSION, useUnsaved } from '../update'
 import SyncCard from '../components/SyncCard'
 import { fromBackup } from '../sync/identity'
-import { mergeBackup } from '../sync/engine'
+import { eraseDevice, mergeBackup } from '../sync/engine'
 import { isLinked } from '../sync/drive'
 import { SYNC_TABLES, type Tables } from '../sync/types'
-import { DEFAULT_GOALS, exportJSON } from '../utils'
+import { DEFAULT_GOALS, exportJSON, isExample } from '../utils'
 import { useProductBase } from '../productBase'
 import { toast } from '../toast'
 import type { MealEntry, UserProfile } from '../types'
@@ -110,9 +110,10 @@ export default function Profile() {
 
   useEffect(() => {
     if (profile) {
-      setForm(profile)
+      // The example is not the person's data: start from an empty form.
+      setForm(isExample(profile) ? {} : profile)
       // Detect which column is currently active based on saved goals
-      if (profile.goals) {
+      if (profile.goals && !isExample(profile)) {
         const age = calcAge(profile.birthDate)
         const needsLean = calcNeeds(
           profile.targetWeight ?? profile.currentWeight,
@@ -123,8 +124,9 @@ export default function Profile() {
     }
   }, [profile])
 
-  const edited = profile !== undefined && Object.entries(form).some(([k, v]) => JSON.stringify(v) !== JSON.stringify(profile[k as keyof UserProfile]))
-  useUnsaved(edited)
+  const example = isExample(profile)
+  const edited = profile !== undefined && !example && Object.entries(form).some(([k, v]) => JSON.stringify(v) !== JSON.stringify(profile[k as keyof UserProfile]))
+  useUnsaved(edited || (example && Object.keys(form).length > 0))
 
   function update(patch: Partial<UserProfile>) {
     setForm(f => ({ ...f, ...patch }))
@@ -137,8 +139,8 @@ export default function Profile() {
   const g = form.gender ?? 'male'
   const a = form.activityLevel ?? 1.55
 
-  const needsActual = w && h && age ? calcNeeds(w, h, age, g, a, SPLIT_ACTUAL) : null
-  const needsLean = wLean && h && age ? calcNeeds(wLean, h, age, g, a, SPLIT_LEAN) : null
+  const needsActual = form.gender && w && h && age ? calcNeeds(w, h, age, g, a, SPLIT_ACTUAL) : null
+  const needsLean = form.gender && wLean && h && age ? calcNeeds(wLean, h, age, g, a, SPLIT_LEAN) : null
 
   function applyGoals(col: 'actual' | 'lean') {
     const needs = col === 'actual' ? needsActual : needsLean
@@ -174,12 +176,30 @@ export default function Profile() {
   }
 
   async function handleSave() {
-    const goals = form.goals ?? (needsLean ? {
+    if (example && !Object.keys(form).length) { toast('Complète d’abord ton profil ou tes objectifs.'); return }
+    const goals = { ...(needsLean ? {
       calories: needsLean.tdee, proteins: needsLean.proteins, carbs: needsLean.carbs, fats: needsLean.fats,
-    } : DEFAULT_GOALS)
-    await db.profile.put({ ...form, id: 1, goals } as UserProfile)
+    } : DEFAULT_GOALS) }
+    // A field left empty keeps the calculated value.
+    for (const k of Object.keys(goals) as (keyof typeof goals)[]) {
+      const v = form.goals?.[k]
+      if (v !== undefined && Number.isFinite(v)) goals[k] = v
+    }
+    await db.profile.put({ ...form, activityLevel: a, id: 1, goals } as UserProfile)
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
+  }
+
+  async function handleErase() {
+    if (!window.confirm(isLinked()
+      ? 'Effacer les données de Manger sur cet appareil ? Ton fichier Google Drive est conservé, mais les modifications pas encore envoyées seront perdues.'
+      : 'Effacer les données de Manger sur cet appareil ? Sans sauvegarde, elles seront perdues définitivement.')) return
+    try {
+      await eraseDevice()
+      toast('Données effacées de cet appareil')
+    } catch {
+      toast('Effacement impossible, réessaie.')
+    }
   }
 
   async function handleExport() {
@@ -258,6 +278,7 @@ export default function Profile() {
       {/* Personal data */}
       <div className="card p-4 space-y-3">
         <h2 className="section-label">Données personnelles</h2>
+        {example && <p className="text-sm text-gray-500">Remplis ces cases pour calculer tes besoins, ou saisis directement tes objectifs plus bas.</p>}
 
         <div className="grid gap-3" style={{ gridTemplateColumns: '3fr 2fr' }}>
           <div>
@@ -268,7 +289,8 @@ export default function Profile() {
           <div>
             <label className="text-[13px] font-medium text-gray-500">Genre</label>
             <select className="field"
-              value={form.gender ?? 'male'} onChange={e => update({ gender: e.target.value as 'male' | 'female' })}>
+              value={form.gender ?? ''} onChange={e => update({ gender: e.target.value as 'male' | 'female' })}>
+              {!form.gender && <option value="" disabled>Choisir</option>}
               <option value="male">Homme</option>
               <option value="female">Femme</option>
             </select>
@@ -311,7 +333,7 @@ export default function Profile() {
         <div className="card p-4 space-y-3">
           <h2 className="section-label">Besoins calculés</h2>
           <p className="text-xs text-gray-400">
-            Formule Mifflin-St Jeor × coefficient activité · P 15% · G 55/50% · L 30/35%
+            Formule Mifflin-St Jeor × coefficient activité · P 15% · G 55/50% · L 30/35%. Estimation pour adultes, qui ne remplace pas un avis médical.
           </p>
           <div className="flex gap-3">
             <ResultCol
@@ -342,6 +364,7 @@ export default function Profile() {
               <input type="number" inputMode="numeric"
                 className="field"
                 value={form.goals?.[key] ?? ''}
+                placeholder={String(DEFAULT_GOALS[key])}
                 onChange={e => update({ goals: { ...form.goals!, [key]: parseInt(e.target.value) } })} />
             </div>
           ))}
@@ -436,8 +459,14 @@ export default function Profile() {
             </div>
           </div>
         )}
+        <button onClick={handleErase} className="block mx-auto py-2 text-sm font-semibold text-red-500">Effacer les données de cet appareil</button>
       </div>
       <p className="text-center text-xs text-gray-400">Manger · v{APP_VERSION}</p>
+      <p className="text-center text-xs text-gray-400">
+        {[['presentation', 'Présentation'], ['confidentialite', 'Confidentialité'], ['conditions', 'Conditions']].map(([page, label], i) => (
+          <span key={page}>{i > 0 && ' · '}<a className="underline inline-block py-2" href={`${import.meta.env.BASE_URL}${page}.html`}>{label}</a></span>
+        ))}
+      </p>
     </div>
   )
 }

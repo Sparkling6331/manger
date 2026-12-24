@@ -2,6 +2,9 @@ import type { MealEntry } from './types';
 
 export const DEFAULT_GOALS = { calories: 2000, proteins: 90, fats: 71, carbs: 250 };
 
+/** The profile that ships with the app: nobody has filled it in yet. */
+export const isExample = (p?: { updatedAt?: number }) => p?.updatedAt === 0;
+
 export function today(): string {
   return new Date().toLocaleDateString('sv-SE');
 }

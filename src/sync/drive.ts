@@ -7,7 +7,7 @@ const SCOPE = 'https://www.googleapis.com/auth/drive.file'
 const FILE_NAME = 'manger-data.json'
 // Public by design: it names the app, gives access to nothing, and Google only accepts it from the declared addresses.
 const CLIENT_ID = '473514495249-dijt7e05gff630dkufs8coadcdmo2g8i.apps.googleusercontent.com'
-const K = { token: 'manger.token', linked: 'manger.linked', account: 'manger.account' }
+const K = { token: 'manger.token', linked: 'manger.linked', account: 'manger.account', owner: 'manger.owner' }
 
 interface TokenResponse { access_token?: string; expires_in?: number | string; scope?: string; error?: string }
 interface TokenClient { requestAccessToken(o?: { prompt?: string }): void }
@@ -27,15 +27,23 @@ export class AuthError extends Error {}
 
 export const isLinked = () => localStorage.getItem(K.linked) === '1'
 
-function readToken(): string | null {
+interface Token { value: string; exp: number; checked?: boolean }
+function storedToken(): Token | null {
   try {
     const t = JSON.parse(localStorage.getItem(K.token) ?? 'null')
-    return t && t.exp > Date.now() ? t.value : null
+    return t && t.exp > Date.now() ? t : null
   } catch { return null }
 }
+const readToken = () => storedToken()?.value ?? null
 export const hasToken = () => readToken() !== null
 export const dropToken = () => localStorage.removeItem(K.token)
-export function unlink() { dropToken(); localStorage.removeItem(K.linked); localStorage.removeItem(K.account) }
+export function unlink() {
+  const known = owner()
+  if (known) localStorage.setItem(K.owner, known)
+  dropToken()
+  localStorage.removeItem(K.linked)
+  localStorage.removeItem(K.account)
+}
 
 let script: Promise<void> | null = null
 /** Load this ahead of the tap: a browser only allows the Google window right after a tap. */
@@ -75,11 +83,29 @@ export async function signIn(): Promise<void> {
   })
 }
 
-/** Remembers which account is used, on this device only. */
-export async function rememberAccount(): Promise<void> {
-  if (localStorage.getItem(K.account)) return
+/** The account whose data is on this device. Kept after signing out, and never sent anywhere. */
+export const owner = () => localStorage.getItem(K.owner) ?? localStorage.getItem(K.account)
+export function setOwner(email: string | null) {
+  if (email) { localStorage.setItem(K.owner, email); localStorage.setItem(K.account, email) }
+  else { localStorage.removeItem(K.owner); localStorage.removeItem(K.account) }
+}
+
+export class OtherAccount extends Error {
+  email: string
+  constructor(email: string) { super('Autre compte Google'); this.email = email }
+}
+
+/** Each new access is checked once: one person's data must never go to another person's Drive. */
+export async function checkAccount(): Promise<void> {
+  if (storedToken()?.checked) return
   const { user } = await (await call('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)')).json()
-  if (user?.emailAddress) localStorage.setItem(K.account, user.emailAddress)
+  const email: string | undefined = user?.emailAddress
+  if (!email) throw new Error('Google n’a pas indiqué quel compte est connecté. Réessaie.')
+  const known = owner()
+  if (known && known !== email) throw new OtherAccount(email)
+  setOwner(email)
+  const token = storedToken()
+  if (token) localStorage.setItem(K.token, JSON.stringify({ ...token, checked: true }))
 }
 
 async function call(url: string, init: RequestInit = {}): Promise<Response> {

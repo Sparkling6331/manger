@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Plus, X } from 'lucide-react'
 import { db } from '../db'
-import { today, formatDateShort } from '../utils'
+import { today, formatDateShort, isExample } from '../utils'
 
 // ── helpers ────────────────────────────────────────────────
 
@@ -160,7 +160,8 @@ export default function Weight() {
   const [weightInput, setWeightInput] = useState('')
 
   const entries = useLiveQuery(() => db.weightEntries.orderBy('date').reverse().toArray(), [])
-  const profile = useLiveQuery(() => db.profile.get(1))
+  const stored = useLiveQuery(() => db.profile.get(1))
+  const profile = isExample(stored) ? undefined : stored
 
   const sorted = [...(entries ?? [])].sort((a, b) => a.date.localeCompare(b.date))
   const latest = sorted[sorted.length - 1]
@@ -171,7 +172,7 @@ export default function Weight() {
     const w = parseFloat(weightInput)
     if (!w || w < 20 || w > 300) return
     await db.weightEntries.add({ date: today(), weight: w })
-    await db.profile.update(1, { currentWeight: w })
+    if (profile) await db.profile.update(1, { currentWeight: w })
     setWeightInput('')
     setShowAdd(false)
   }

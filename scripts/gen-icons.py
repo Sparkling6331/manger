@@ -1,68 +1,32 @@
-"""Generates PWA icons using Pillow. Run by GitHub Actions before npm build."""
+"""Generates the app icons and the logo sent to Google, using Pillow. Run by GitHub Actions before npm build."""
 from PIL import Image, ImageDraw
 import os
 
+BACKGROUND = "#103d39"
+CUTLERY = "#ddfa76"
+SCALE = 4  # drawn larger, then reduced, for smooth edges
+
 
 def make_icon(size: int) -> Image.Image:
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    side = 512 * SCALE
+    img = Image.new("RGB", (side, side), BACKGROUND)
     draw = ImageDraw.Draw(img)
 
-    s = size / 512.0
-    green = (22, 163, 74)
-    r = int(size * 0.22)
-    draw.rounded_rectangle([0, 0, size - 1, size - 1], radius=r, fill=green)
+    def bar(x0, y0, x1, y1, radius):
+        draw.rounded_rectangle([v * SCALE for v in (x0, y0, x1, y1)], radius=radius * SCALE, fill=CUTLERY)
 
-    white = (255, 255, 255)
+    # Fork: three tines, a rounded base, a handle
+    for x in (126, 170, 214):
+        bar(x - 13, 112, x + 13, 226, 13)
+    draw.pieslice([v * SCALE for v in (113, 146, 227, 270)], 0, 180, fill=CUTLERY)
+    bar(152, 240, 188, 400, 18)
 
-    # ── FORK (left) ──
-    fx = 152 * s
-    tine_w = int(14 * s)
-    tine_h = int(110 * s)
-    tine_y = int(90 * s)
-    tine_r = int(7 * s)
-    gap = int(18 * s)
+    # Knife: a blade with a round back, a handle
+    draw.pieslice([v * SCALE for v in (298, 112, 422, 392)], 180, 270, fill=CUTLERY)
+    bar(340, 112, 376, 400, 18)
+    draw.rectangle([v * SCALE for v in (340, 126, 360, 252)], fill=CUTLERY)
 
-    for i in range(3):
-        tx = int(fx - gap + i * gap - tine_w // 2)
-        draw.rounded_rectangle([tx, tine_y, tx + tine_w, tine_y + tine_h], radius=tine_r, fill=white)
-
-    neck_x = int(fx - tine_w * 1.1)
-    neck_w = int(tine_w * 2.2)
-    neck_y = int(tine_y + tine_h - int(8 * s))
-    neck_h = int(32 * s)
-    draw.rounded_rectangle([neck_x, neck_y, neck_x + neck_w, neck_y + neck_h], radius=int(4 * s), fill=white)
-
-    handle_w = int(26 * s)
-    handle_x = int(fx - handle_w // 2)
-    handle_y = int(neck_y + neck_h - int(4 * s))
-    handle_h = int(200 * s)
-    draw.rounded_rectangle([handle_x, handle_y, handle_x + handle_w, handle_y + handle_h],
-                           radius=int(13 * s), fill=white)
-
-    # ── KNIFE (right) ──
-    kx = 360 * s
-    blade_w = int(28 * s)
-    blade_x = int(kx - blade_w // 2)
-    blade_y = int(90 * s)
-    blade_h = int(160 * s)
-
-    bpts = [
-        (blade_x, blade_y + int(20 * s)),
-        (blade_x + blade_w, blade_y),
-        (blade_x + blade_w, blade_y + blade_h),
-        (blade_x, blade_y + blade_h),
-    ]
-    draw.polygon(bpts, fill=white)
-    draw.ellipse([blade_x, blade_y, blade_x + int(20 * s), blade_y + int(40 * s)], fill=white)
-
-    khandle_w = int(26 * s)
-    khandle_x = int(kx - khandle_w // 2)
-    khandle_y = int(blade_y + blade_h - int(4 * s))
-    khandle_h = int(170 * s)
-    draw.rounded_rectangle([khandle_x, khandle_y, khandle_x + khandle_w, khandle_y + khandle_h],
-                           radius=int(13 * s), fill=white)
-
-    return img
+    return img.resize((size, size), Image.LANCZOS)
 
 
 os.makedirs("public/icons", exist_ok=True)
@@ -73,3 +37,5 @@ for size in [180, 192, 512]:
 
 make_icon(180).save("public/apple-touch-icon.png")
 print("✓ apple-touch-icon.png")
+make_icon(120).save("public/logo-120.png")
+print("✓ logo-120.png")
