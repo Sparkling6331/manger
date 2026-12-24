@@ -7097,23 +7097,23 @@
       "ingredients": [
         {
           "name": "Poireau",
-          "quantity": 500.0,
+          "quantity": 500,
           "proteins": 7.5,
           "fats": 1.5,
-          "carbs": 70.0,
+          "carbs": 70,
           "calories": 323.5
         },
         {
           "name": "Carotte",
-          "quantity": 500.0,
+          "quantity": 500,
           "proteins": 5.5,
-          "fats": 1.0,
+          "fats": 1,
           "carbs": 42.5,
-          "calories": 201.0
+          "calories": 201
         },
         {
           "name": "huile",
-          "quantity": 30.0,
+          "quantity": 30,
           "proteins": 0,
           "fats": 29.97,
           "carbs": 0,
@@ -7121,50 +7121,51 @@
         },
         {
           "name": "crème fraîche 30%",
-          "quantity": 50.0,
-          "proteins": 0,
-          "fats": 0,
-          "carbs": 0,
-          "calories": 0
+          "quantity": 50,
+          "proteins": 1.15,
+          "fats": 15,
+          "carbs": 1.7,
+          "calories": 146.4
         }
       ],
       "per100g": {
-        "proteins": 13.0,
-        "fats": 32.47,
-        "carbs": 112.5,
-        "calories": 794.23
-      }
+        "proteins": 1.3,
+        "fats": 4.4,
+        "carbs": 10.6,
+        "calories": 87.1
+      },
+      "totalWeight": 1080
     },
     {
       "name": "Salade endives tomates concombres",
       "ingredients": [
         {
           "name": "Endive",
-          "quantity": 500.0,
+          "quantity": 500,
           "proteins": 7.5,
-          "fats": 1.0,
-          "carbs": 20.0,
-          "calories": 119.0
+          "fats": 1,
+          "carbs": 20,
+          "calories": 119
         },
         {
           "name": "concombre",
-          "quantity": 200.0,
+          "quantity": 200,
           "proteins": 1.4,
           "fats": 0.2,
           "carbs": 4.4,
-          "calories": 25.0
+          "calories": 25
         },
         {
           "name": "Tomate",
-          "quantity": 500.0,
-          "proteins": 4.0,
+          "quantity": 500,
+          "proteins": 4,
           "fats": 1.5,
           "carbs": 17.5,
           "calories": 99.5
         },
         {
           "name": "huile",
-          "quantity": 24.0,
+          "quantity": 24,
           "proteins": 0,
           "fats": 23.976,
           "carbs": 0,
@@ -7172,42 +7173,43 @@
         },
         {
           "name": "surimi",
-          "quantity": 10.0,
-          "proteins": 11.6666666666667,
-          "fats": 7.66666666666667,
-          "carbs": 20.0,
-          "calories": 195.666666666667
+          "quantity": 170,
+          "proteins": 11.667,
+          "fats": 7.667,
+          "carbs": 20,
+          "calories": 195.667
         }
       ],
       "per100g": {
-        "proteins": 24.5666666666667,
-        "fats": 34.3426666666667,
-        "carbs": 61.9,
-        "calories": 654.950666666667
-      }
+        "proteins": 1.8,
+        "fats": 2.5,
+        "carbs": 4.4,
+        "calories": 47
+      },
+      "totalWeight": 1394
     },
     {
       "name": "Courgettes brocolis",
       "ingredients": [
         {
           "name": "Courgette",
-          "quantity": 500.0,
+          "quantity": 500,
           "proteins": 6.5,
-          "fats": 1.0,
+          "fats": 1,
           "carbs": 32.5,
-          "calories": 165.0
+          "calories": 165
         },
         {
           "name": "Poivron",
-          "quantity": 100.0,
+          "quantity": 100,
           "proteins": 1.2,
           "fats": 0.2,
-          "carbs": 4.0,
+          "carbs": 4,
           "calories": 22.6
         },
         {
           "name": "huile",
-          "quantity": 10.0,
+          "quantity": 10,
           "proteins": 0,
           "fats": 9.99,
           "carbs": 0,
@@ -7215,42 +7217,43 @@
         },
         {
           "name": "crème fraîche",
-          "quantity": 60.0,
+          "quantity": 60,
           "proteins": 1.38,
-          "fats": 18.0,
+          "fats": 18,
           "carbs": 2.04,
           "calories": 175.68
         },
         {
           "name": "Brocoli",
-          "quantity": 280.0,
-          "proteins": 7.0,
+          "quantity": 280,
+          "proteins": 7,
           "fats": 0,
           "carbs": 15.4,
           "calories": 89.6
         }
       ],
       "per100g": {
-        "proteins": 16.08,
-        "fats": 29.19,
-        "carbs": 53.94,
-        "calories": 542.79
-      }
+        "proteins": 1.7,
+        "fats": 3.1,
+        "carbs": 5.7,
+        "calories": 57.1
+      },
+      "totalWeight": 950
     },
     {
       "name": "Poulet coco",
       "ingredients": [
         {
           "name": "Escalope de dinde",
-          "quantity": 620.0,
-          "proteins": 124.0,
+          "quantity": 620,
+          "proteins": 124,
           "fats": 5.58,
           "carbs": 0,
           "calories": 546.22
         },
         {
           "name": "Huile",
-          "quantity": 22.0,
+          "quantity": 22,
           "proteins": 0,
           "fats": 21.978,
           "carbs": 0,
@@ -7258,15 +7261,15 @@
         },
         {
           "name": "Crème de coco",
-          "quantity": 200.0,
-          "proteins": 8.0,
-          "fats": 50.0,
+          "quantity": 200,
+          "proteins": 8,
+          "fats": 50,
           "carbs": 3.8,
           "calories": 497.2
         },
         {
           "name": "Oignon",
-          "quantity": 153.0,
+          "quantity": 153,
           "proteins": 1.989,
           "fats": 0.306,
           "carbs": 10.404,
@@ -7274,18 +7277,19 @@
         }
       ],
       "per100g": {
-        "proteins": 133.989,
-        "fats": 77.864,
-        "carbs": 14.204,
-        "calories": 1293.548
-      }
+        "proteins": 13.5,
+        "fats": 7.8,
+        "carbs": 1.4,
+        "calories": 130
+      },
+      "totalWeight": 995
     },
     {
       "name": "Tarte aux poireaux",
       "ingredients": [
         {
           "name": "Pâte feuilletée",
-          "quantity": 230.0,
+          "quantity": 230,
           "proteins": 17.71,
           "fats": 54.05,
           "carbs": 82.57,
@@ -7293,66 +7297,67 @@
         },
         {
           "name": "poireau",
-          "quantity": 750.0,
+          "quantity": 750,
           "proteins": 11.25,
           "fats": 2.25,
-          "carbs": 105.0,
+          "carbs": 105,
           "calories": 485.25
         },
         {
           "name": "poivron",
-          "quantity": 100.0,
+          "quantity": 100,
           "proteins": 1.2,
           "fats": 0.2,
-          "carbs": 4.0,
+          "carbs": 4,
           "calories": 22.6
         },
         {
           "name": "crème fraîche 30%",
-          "quantity": 75.0,
-          "proteins": 0,
-          "fats": 0,
-          "carbs": 0,
-          "calories": 0
+          "quantity": 75,
+          "proteins": 1.725,
+          "fats": 22.5,
+          "carbs": 2.55,
+          "calories": 219.6
         },
         {
           "name": "lait demi-écrémé",
-          "quantity": 300.0,
+          "quantity": 300,
           "proteins": 9.6,
           "fats": 4.8,
-          "carbs": 15.0,
+          "carbs": 15,
           "calories": 141.6
         },
         {
           "name": "œuf",
-          "quantity": 150.0,
-          "proteins": 960.0,
-          "fats": 855.0,
-          "carbs": 15.0,
-          "calories": 11595.0
+          "quantity": 150,
+          "proteins": 19.2,
+          "fats": 17.1,
+          "carbs": 0.3,
+          "calories": 231.9
         },
         {
           "name": "Fromage emmental",
-          "quantity": 50.0,
-          "proteins": 0,
-          "fats": 0,
-          "carbs": 0,
-          "calories": 0
+          "quantity": 50,
+          "proteins": 13.5,
+          "fats": 14.5,
+          "carbs": 0.5,
+          "calories": 186.5
         }
       ],
       "per100g": {
-        "proteins": 999.76,
-        "fats": 916.3,
-        "carbs": 221.57,
-        "calories": 13132.02
-      }
+        "proteins": 4.5,
+        "fats": 7,
+        "carbs": 12.7,
+        "calories": 131.4
+      },
+      "totalWeight": 1655
     },
     {
       "name": "Hamburger maison",
       "ingredients": [
         {
           "name": "Pain hamburger",
-          "quantity": 1.0,
+          "quantity": 50,
           "proteins": 4.9,
           "fats": 2.8,
           "carbs": 23.1,
@@ -7360,7 +7365,7 @@
         },
         {
           "name": "Tomate",
-          "quantity": 50.0,
+          "quantity": 50,
           "proteins": 0.4,
           "fats": 0.15,
           "carbs": 1.75,
@@ -7368,7 +7373,7 @@
         },
         {
           "name": "Fromage hamburger",
-          "quantity": 2.0,
+          "quantity": 36,
           "proteins": 6.4,
           "fats": 7.6,
           "carbs": 2.2,
@@ -7376,7 +7381,7 @@
         },
         {
           "name": "Sauce bourguignonne",
-          "quantity": 36.0,
+          "quantity": 36,
           "proteins": 0.468,
           "fats": 16.236,
           "carbs": 3.168,
@@ -7384,15 +7389,15 @@
         },
         {
           "name": "Steak haché 15%",
-          "quantity": 100.0,
-          "proteins": 19.0,
-          "fats": 15.0,
+          "quantity": 100,
+          "proteins": 19,
+          "fats": 15,
           "carbs": 0.5,
-          "calories": 213.0
+          "calories": 213
         },
         {
           "name": "Cornichon",
-          "quantity": 7.0,
+          "quantity": 7,
           "proteins": 0.049,
           "fats": 0.007,
           "carbs": 0.161,
@@ -7400,16 +7405,23 @@
         }
       ],
       "per100g": {
-        "proteins": 31.217,
-        "fats": 41.793,
-        "carbs": 30.879,
-        "calories": 624.521
-      }
+        "proteins": 31.2,
+        "fats": 41.8,
+        "carbs": 30.9,
+        "calories": 624.5
+      },
+      "servings": 1
     },
     {
       "name": "Gratin chou-fleur",
       "ingredients": [],
-      "per100g": {}
+      "per100g": {
+        "proteins": 21,
+        "fats": 22.7,
+        "carbs": 36.2,
+        "calories": 433.3
+      },
+      "servings": 1
     }
   ],
   "profile": {

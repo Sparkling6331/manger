@@ -32,7 +32,12 @@ jobs:
         id: others
         continue-on-error: true
         run: |
+          set -e
           pip install duckdb
+          # The whole file at once (8 GB): reading its columns remotely exceeds the request limit of the site.
+          curl -fL --retry 5 --retry-all-errors --no-progress-meter -o "$RUNNER_TEMP/food.parquet" \
+            https://huggingface.co/datasets/openfoodfacts/product-database/resolve/main/food.parquet
+          export SOURCE="$RUNNER_TEMP/food.parquet"
           python3 scripts/export-products.py en es de it pt
           status=0
           for code in en es de it pt; do

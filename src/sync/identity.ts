@@ -72,6 +72,27 @@ export function seedTables(): Tables {
   return tables
 }
 
+/** Fingerprints of the example recipes shipped until 2.12.2: totals given as values per 100 g, and wrong ingredients. */
+const WRONG_RECIPES = new Map([
+  [2925500050890110, 'Poireaux carottes'],
+  [7429548390889401, 'Salade endives tomates concombres'],
+  [1934018883867462, 'Courgettes brocolis'],
+  [7573111034305991, 'Poulet coco'],
+  [174398184120758, 'Tarte aux poireaux'],
+  [706283878038705, 'Hamburger maison'],
+  [4928515100026164, 'Gratin chou-fleur'],
+])
+
+/** The corrected version of the example recipes that nobody edited. Any other recipe is left out. */
+export function repairedRecipes(recipes: SyncRow[]): SyncRow[] {
+  return recipes.flatMap(r => {
+    const name = WRONG_RECIPES.get(hash(canonical({ ...r, id: undefined, updatedAt: undefined })))
+    const right = seedData.recipes.find(s => s.name === name)
+    // Stamp 0 stays local, as every device repairs its own copy. Otherwise the repair must win over the copy in Google Drive.
+    return right ? [{ ...right, id: r.id, updatedAt: r.updatedAt ? r.updatedAt + 1 : 0 }] : []
+  })
+}
+
 /** Rows of a backup file, whatever the version that wrote it. */
 export function fromBackup(data: { version?: number } & Partial<Record<keyof Tables, unknown[]>>): Tables {
   const lists = emptyPer<SyncRow[]>(() => [])
