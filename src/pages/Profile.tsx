@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Save, Download, Upload, Check, List } from 'lucide-react'
+import { Save, Download, Upload, Check, CircleHelp, List } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { db } from '../db'
 import { APP_VERSION, useUnsaved } from '../update'
@@ -271,12 +271,15 @@ export default function Profile() {
 
   return (
     <div className="p-4 space-y-4 pb-8">
-      <h1 className="page-title pt-2">Profil</h1>
+      <div className="flex items-center justify-between pt-2">
+        <h1 className="page-title">Profil</h1>
+        <button className="chip !min-h-11 !px-4" onClick={() => navigate('/help')}><CircleHelp size={18} /> Aide</button>
+      </div>
 
       <SyncCard />
 
       {/* Personal data */}
-      <div className="card p-4 space-y-3">
+      <div data-guide={needsLean ? undefined : 'goals'} className="card p-4 space-y-3">
         <h2 className="section-label">Données personnelles</h2>
         {example && <p className="text-sm text-gray-500">Remplis ces cases pour calculer tes besoins, ou saisis directement tes objectifs plus bas.</p>}
 
@@ -372,6 +375,7 @@ export default function Profile() {
       </div>
 
       <button
+        data-guide={needsLean ? 'goals' : undefined}
         onClick={handleSave}
         className={`w-full flex items-center justify-center gap-2 py-4 rounded-2xl font-semibold text-base transition-colors ${
           saved ? 'bg-green-100 text-green-700' : 'bg-accent text-on-accent'

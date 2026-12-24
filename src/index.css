@@ -97,6 +97,7 @@ button { cursor: pointer; touch-action: manipulation; }
 
 /* ── Animations ────────────────────────────────────────── */
 
+@keyframes coach-pulse { 50% { outline-offset: 7px; } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(14px); } }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 20px) scale(0.94); } }
@@ -192,6 +193,30 @@ button { cursor: pointer; touch-action: manipulation; }
     bottom: calc(env(safe-area-inset-bottom) + 76px);
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
   }
+  /* Same place as the update bar, one step higher when both show. */
+  .coach-bar {
+    @apply fixed left-1/2 -translate-x-1/2 z-50 w-[calc(100%-16px)] max-w-[624px];
+    @apply flex items-center gap-2 rounded-2xl py-2 pl-4 pr-2 text-[15px] font-semibold text-white;
+    background: #103d39;
+    bottom: calc(env(safe-area-inset-bottom) + 76px);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    animation: fade-in 0.25s ease-out;
+  }
+  .coach-go { @apply shrink-0 min-h-11 px-4 rounded-xl bg-lime text-ink text-sm font-bold; }
+  body:has(.coach-bar) main { padding-bottom: 190px; }
+  body:has(.coach-bar) .toast { bottom: calc(env(safe-area-inset-bottom) + 168px); }
+  body:has(.update-bar) .coach-bar { bottom: calc(env(safe-area-inset-bottom) + 140px); }
+  body:has(.update-bar):has(.coach-bar) main { padding-bottom: 260px; }
+  body:has(.update-bar):has(.coach-bar) .toast { bottom: calc(env(safe-area-inset-bottom) + 232px); }
+
+  [data-coach=add] [data-guide=add], [data-coach=goals] [data-guide=goals], [data-coach=drive] [data-guide=drive],
+  [data-coach=recipe] [data-guide=recipe], [data-coach=weigh] [data-guide=weigh] {
+    outline: 3px solid #f0a020;
+    outline-offset: 3px;
+    scroll-margin: 24px 0 190px;
+    animation: coach-pulse 1.2s ease-in-out 3;
+  }
+
   body:has(.update-bar) main { padding-bottom: 180px; }
   body:has(.update-bar) .toast { bottom: calc(env(safe-area-inset-bottom) + 148px); }
 

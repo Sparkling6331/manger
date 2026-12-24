@@ -28,6 +28,12 @@ L'app compare sa version à `version.json` sur le site : à l'ouverture, au reto
 
 **À chaque publication, augmenter `version` dans `package.json`** (`npm version patch --no-git-tag-version`), sinon le bandeau ne s'affiche pas.
 
+## Premiers pas et aide
+
+- L'accueil d'une nouvelle personne montre trois étapes qui se cochent seules. « Me guider » indique à chaque écran quoi faire et entoure le bouton à toucher.
+- Une étape se déduit des données (`src/guide.ts`), jamais d'un compteur. Pour montrer un nouveau bouton : lui donner `data-guide`, et l'ajouter à la règle `[data-coach]` de `src/index.css`.
+- **Profil → Aide** (`src/pages/Help.tsx`) répond aux questions courantes. La mettre à jour quand un écran change.
+
 ## Développement
 
 ```sh
@@ -39,6 +45,6 @@ npm run build
 
 ## Ouverture à d'autres personnes
 
-- Tant que le profil est celui d'exemple (`updatedAt` à 0), l'accueil invite à le remplir et l'écran Profil part de cases vides.
+- Tant que le profil est celui d'exemple (`updatedAt` à 0), l'accueil propose les premiers pas et l'écran Profil part de cases vides.
 - Les données d'un appareil sont liées au premier compte Google connecté. Avec un autre compte, rien n'est envoyé avant un choix explicite (`checkAccount` dans `src/sync/drive.ts`).
 - Les pages demandées par Google sont dans `public/` : `presentation.html`, `confidentialite.html`, `conditions.html`. Les mettre à jour si l'app utilise d'autres données.

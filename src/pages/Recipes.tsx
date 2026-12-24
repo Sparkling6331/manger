@@ -345,6 +345,7 @@ export default function Recipes() {
       <div className="flex items-center justify-between pt-2">
         <h1 className="page-title">Recettes</h1>
         <button
+          data-guide="recipe"
           onClick={startCreate}
           className="flex items-center gap-2 bg-accent text-on-accent text-sm font-semibold px-4 py-2.5 rounded-2xl"
         >

@@ -182,6 +182,7 @@ export default function Weight() {
       <div className="flex items-center justify-between pt-2">
         <h1 className="page-title">Poids</h1>
         <button
+          data-guide="weigh"
           onClick={() => setShowAdd(true)}
           className="flex items-center gap-1.5 bg-accent text-on-accent text-sm font-semibold px-4 py-2.5 rounded-2xl"
         >
