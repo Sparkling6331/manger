@@ -6,6 +6,7 @@ import { db } from '../db'
 import { useUnsaved } from '../update'
 import { newId } from '../sync/identity'
 import { useNavigate } from 'react-router-dom'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import type { Food } from '../types'
 
 type View = 'list' | 'form'
@@ -44,6 +45,7 @@ export default function Foods() {
   const [view, setView] = useState<View>('list')
   const [searchQuery, setSearchQuery] = useState('')
   const [editingFood, setEditingFood] = useState<Food | null>(null)
+  const [deletingFood, setDeletingFood] = useState<Food | null>(null)
   const [form, setForm] = useState<FoodForm>(EMPTY_FORM)
 
   useUnsaved(view === 'form')
@@ -106,9 +108,9 @@ export default function Foods() {
     setView('list')
   }
 
-  async function handleDelete(food: Food) {
-    if (!window.confirm(T('Supprimer « {0} » de l\'index ?', foodName(food.name)))) return
+  async function confirmDelete(food: Food) {
     await db.foods.delete(food.id)
+    setDeletingFood(null)
   }
 
   function perUnitLabel(food: Food) {
@@ -304,7 +306,7 @@ export default function Foods() {
               <Pencil size={15} />
             </button>
             <button
-              onClick={() => handleDelete(food)}
+              onClick={() => setDeletingFood(food)}
               className="p-2 text-gray-300 hover:text-red-400 rounded-xl shrink-0"
             >
               <Trash2 size={15} />
@@ -312,6 +314,15 @@ export default function Foods() {
           </div>
         ))}
       </div>
+
+      <ConfirmDialog
+        open={deletingFood !== null}
+        title={deletingFood ? T('Supprimer « {0} » de l\'index ?', foodName(deletingFood.name)) : ''}
+        confirmLabel={T('Supprimer')}
+        danger
+        onConfirm={() => deletingFood && confirmDelete(deletingFood)}
+        onCancel={() => setDeletingFood(null)}
+      />
     </div>
   )
 }

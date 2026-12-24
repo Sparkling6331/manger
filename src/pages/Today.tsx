@@ -3,11 +3,13 @@ import { useEffect, useState, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useSwipe } from '../hooks/useSwipe'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Plus, X, ChevronLeft, ChevronRight, Copy, Trash2 } from 'lucide-react'
+import { Plus, X, ChevronLeft, ChevronRight, Copy, Trash2, Dices, BookmarkPlus, Droplets } from 'lucide-react'
 import { db } from '../db'
 import { dismissToast, toast } from '../toast'
 import { needsAction, useSync } from '../sync/engine'
 import { DEFAULT_GOALS, today, shiftDate, formatDateLong, formatDateMedium, sumEntries, round, vibrate } from '../utils'
+import { newId } from '../sync/identity'
+import { celebrateOnce, chime } from '../fx'
 import SwipeableRow from '../components/SwipeableRow'
 import { signal } from '../guide'
 import SyncPill from '../components/SyncPill'
@@ -16,8 +18,18 @@ import Welcome from '../components/Welcome'
 import { MEAL_META, MEAL_ORDER, type MealType, type MealEntry } from '../types'
 import MacroProgress from '../components/MacroProgress'
 import FoodSearch from '../components/FoodSearch'
+import QuantityControls from '../components/QuantityControls'
+import MacroIdeas from '../components/MacroIdeas'
+import { PromptDialog } from '../components/ConfirmDialog'
 
 type NewEntry = Omit<MealEntry, 'id' | 'date' | 'meal'>
+
+export const WATER_KEY = 'manger.water'
+const WATER_GOAL = 8
+
+function readWaterMap(): Record<string, number> {
+  try { return JSON.parse(localStorage.getItem(WATER_KEY) || '{}') } catch { return {} }
+}
 
 function mealForNow(): MealType {
   const h = new Date().getHours()
@@ -39,6 +51,9 @@ export default function Today() {
     () => (location.state as { date?: string } | null)?.date ?? today()
   )
   const [addingMeal, setAddingMeal] = useState<MealType | null>(null)
+  const [showIdeas, setShowIdeas] = useState(false)
+  const [savingComboMeal, setSavingComboMeal] = useState<MealType | null>(null)
+  const [waterMap, setWaterMap] = useState<Record<string, number>>(readWaterMap)
   const [editingEntry, setEditingEntry] = useState<MealEntry | null>(null)
   const [editQty, setEditQty] = useState('')
   const [editMeal, setEditMeal] = useState<MealType>('breakfast')
@@ -58,6 +73,23 @@ export default function Today() {
 
   const totals = sumEntries(entries ?? [])
   const goals = profile?.goals ?? DEFAULT_GOALS
+  const remainingKcal = goals.calories - totals.calories
+  const waterCount = waterMap[currentDate] ?? 0
+
+  function setWater(next: number) {
+    const clamped = Math.max(0, Math.min(WATER_GOAL, next))
+    const updated = { ...waterMap, [currentDate]: clamped }
+    if (clamped === 0) delete updated[currentDate]
+    setWaterMap(updated)
+    try { localStorage.setItem(WATER_KEY, JSON.stringify(updated)) } catch { /* ignore */ }
+    vibrate(15)
+    if (clamped === WATER_GOAL && waterCount < WATER_GOAL) {
+      celebrateOnce(`water-${currentDate}`, 40)
+      toast(T('Hydratation au top !'))
+    } else {
+      chime('water')
+    }
+  }
 
   // The installed app stays open for days: when it comes back on a new day, follow it.
   useEffect(() => {
@@ -86,6 +118,41 @@ export default function Today() {
     return () => db.mealEntries.delete(id as number)
   }
 
+  async function saveMealAsRecipe(meal: MealType, name: string) {
+    const mealEntries = (entries ?? []).filter(e => e.meal === meal)
+    if (!mealEntries.length) return
+    const sum = sumEntries(mealEntries)
+    const ingredients = mealEntries.map(e => ({
+      name: e.foodName,
+      quantity: e.quantity,
+      proteins: e.proteins,
+      fats: e.fats,
+      carbs: e.carbs,
+      calories: e.calories,
+    }))
+    await db.recipes.add({
+      name,
+      servings: 1,
+      ingredients,
+      per100g: sum,
+    })
+    await db.foods.add({
+      id: newId(),
+      name,
+      unit: 1,
+      portionLabel: T('part'),
+      calories: sum.calories,
+      proteins: sum.proteins,
+      carbs: sum.carbs,
+      fats: sum.fats,
+      category: 'recipe',
+    })
+    setSavingComboMeal(null)
+    vibrate()
+    chime('pop')
+    toast(T('Recette « {0} » enregistrée', name))
+  }
+
   async function copyFromYesterday(meal?: MealType) {
     const source = (yesterday ?? []).filter(e => !meal || e.meal === meal)
     const ids = await db.mealEntries.bulkAdd(
@@ -93,6 +160,7 @@ export default function Today() {
       { allKeys: true },
     )
     vibrate()
+    chime('pop')
     toast(meal ? T('{0} : repas repris', MEAL_META[meal].label) : T('Repas de la veille repris'), () => db.mealEntries.bulkDelete(ids as number[]))
   }
 
@@ -123,6 +191,7 @@ export default function Today() {
     })
     setEditingEntry(null)
     vibrate()
+    chime('pop')
   }
 
   async function handleReplaceEntry(old: MealEntry, data: NewEntry) {
@@ -169,15 +238,25 @@ export default function Today() {
         </div>
 
         <div className="mt-5">
-          <MacroProgress {...totals} goals={goals} />
+          <MacroProgress date={currentDate} {...totals} goals={goals} />
         </div>
 
-        <div className="flex gap-3 mt-5">
+        <div className="flex gap-2.5 mt-4">
           <button data-guide="add" onClick={() => openSearch(mealForNow())} className="btn-lime flex-1 flex items-center justify-center gap-2">
             <Plus size={20} strokeWidth={2.6} /> {T('Ajouter')}
           </button>
+          {remainingKcal > 50 && (
+            <button
+              type="button"
+              onClick={() => { vibrate(15); setShowIdeas(true) }}
+              aria-label={T('Qu’est-ce qui rentre ?')}
+              className="px-3.5 rounded-2xl bg-white/14 text-white text-sm font-bold flex items-center gap-1.5 active:bg-white/22"
+            >
+              <Dices size={18} /> {T('Idées')}
+            </button>
+          )}
           {currentDate !== today() && (
-            <button onClick={() => setCurrentDate(today())} className="px-4 rounded-2xl bg-white/12 text-white text-sm font-semibold active:bg-white/20">{T('Aujourd’hui')}</button>
+            <button onClick={() => setCurrentDate(today())} className="px-3.5 rounded-2xl bg-white/12 text-white text-sm font-semibold active:bg-white/20">{T('Aujourd’hui')}</button>
           )}
         </div>
       </header>
@@ -201,6 +280,16 @@ export default function Today() {
                 {canCopy && (
                   <button className="chip shrink-0 !px-2.5" onClick={() => copyFromYesterday(meal)}>
                     <Copy size={14} /> {T('La veille')}
+                  </button>
+                )}
+                {mealEntries.length >= 2 && (
+                  <button
+                    aria-label={T('Enregistrer en recette')}
+                    title={T('Enregistrer en recette')}
+                    onClick={() => setSavingComboMeal(meal)}
+                    className="w-10 h-10 rounded-[14px] grid place-items-center text-gray-400 active:bg-green-50 active:text-green-700"
+                  >
+                    <BookmarkPlus size={19} />
                   </button>
                 )}
                 <button
@@ -242,6 +331,42 @@ export default function Today() {
           )
         })}
 
+        {/* One-tap Hydration card */}
+        <section className="card p-3.5">
+          <div className="flex items-center justify-between mb-2.5">
+            <div className="flex items-center gap-2">
+              <span className="w-8 h-8 rounded-xl bg-green-50 text-green-700 grid place-items-center">
+                <Droplets size={17} />
+              </span>
+              <h2 className="font-display text-[15px] font-bold text-gray-800">{T('Eau')}</h2>
+            </div>
+            <span className="text-xs font-bold text-gray-400 tabular-nums">
+              {T('{0} / {1} verres · {2} L', waterCount, WATER_GOAL, ((waterCount * 0.25)).toFixed(2))}
+            </span>
+          </div>
+          <div className="grid grid-cols-8 gap-1.5" role="group" aria-label={T('Verres d’eau bus')}>
+            {Array.from({ length: WATER_GOAL }, (_, i) => {
+              const filled = i < waterCount
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  aria-pressed={filled}
+                  aria-label={T('{0} verres d’eau', i + 1)}
+                  onClick={() => setWater(i + 1 === waterCount ? i : i + 1)}
+                  className={`h-11 rounded-xl grid place-items-center transition-transform active:scale-90 ${
+                    filled
+                      ? 'bg-[#8fd8ea] text-[#103d39] shadow-xs'
+                      : 'bg-gray-100 text-gray-300'
+                  }`}
+                >
+                  <Droplets size={18} fill={filled ? 'currentColor' : 'none'} />
+                </button>
+              )
+            })}
+          </div>
+        </section>
+
         {entries?.length === 0 && (yesterday ?? []).length > 0 && (
           <button onClick={() => copyFromYesterday()} className="btn-secondary w-full flex items-center justify-center gap-2">
             <Copy size={16} /> {T('Reprendre toute la veille')}
@@ -270,7 +395,7 @@ export default function Today() {
                 <X size={20} />
               </button>
             </div>
-            <div className="p-6 space-y-4" style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
+            <div className="p-5 space-y-4 overflow-y-auto" style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
               <div className="flex items-center justify-center gap-4">
                 <input
                   autoFocus
@@ -278,7 +403,7 @@ export default function Today() {
                   onFocus={e => e.target.select()}
                   type="number"
                   inputMode="decimal"
-                  className="w-36 border-2 border-gray-200 focus:border-green-400 rounded-2xl px-4 py-4 text-4xl font-bold text-center outline-none transition-colors"
+                  className="w-36 border-2 border-gray-200 focus:border-green-400 rounded-2xl px-4 py-3 text-4xl font-bold text-center outline-none transition-colors"
                   value={editQty}
                   onChange={e => setEditQty(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && handleSaveEdit()}
@@ -287,6 +412,12 @@ export default function Today() {
                   {editingEntry.portionLabel ? T(editingEntry.portionLabel) : editingEntry.baseUnit === 1 ? T('u') : 'g'}
                 </span>
               </div>
+              <QuantityControls
+                value={editQty}
+                onChange={setEditQty}
+                unit={editingEntry.baseUnit}
+                unitLabel={editingEntry.portionLabel ? T(editingEntry.portionLabel) : editingEntry.baseUnit === 1 ? T('u') : 'g'}
+              />
               {parseFloat(editQty) > 0 && (() => {
                 const f = parseFloat(editQty) / editingEntry.quantity
                 return (
@@ -339,6 +470,26 @@ export default function Today() {
           </div>
         </>
       )}
+
+      {showIdeas && (
+        <MacroIdeas
+          remainingKcal={remainingKcal}
+          remainingProteins={goals.proteins - totals.proteins}
+          meal={mealForNow()}
+          onPick={data => handleAddEntry(mealForNow(), data)}
+          onClose={() => setShowIdeas(false)}
+        />
+      )}
+
+      <PromptDialog
+        open={savingComboMeal !== null}
+        title={T('Enregistrer ce repas en recette')}
+        message={T('Tu pourras l’ajouter en un geste depuis la recherche.')}
+        defaultValue={savingComboMeal ? MEAL_META[savingComboMeal].label : ''}
+        placeholder={T('Ex : Mon petit-déj')}
+        onSubmit={name => savingComboMeal && saveMealAsRecipe(savingComboMeal, name)}
+        onCancel={() => setSavingComboMeal(null)}
+      />
 
       {(addingMeal || replacingEntry) && (
         <FoodSearch

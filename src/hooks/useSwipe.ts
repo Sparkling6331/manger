@@ -1,4 +1,4 @@
-import { useRef, useCallback } from 'react'
+import { useRef, useCallback, useEffect } from 'react'
 import type React from 'react'
 
 interface SwipeOptions {
@@ -11,8 +11,10 @@ export function useSwipe({ onSwipeLeft, onSwipeRight, threshold = 50 }: SwipeOpt
   const startRef = useRef<{ x: number; y: number } | null>(null)
   const onLeftRef = useRef(onSwipeLeft)
   const onRightRef = useRef(onSwipeRight)
-  onLeftRef.current = onSwipeLeft
-  onRightRef.current = onSwipeRight
+  useEffect(() => {
+    onLeftRef.current = onSwipeLeft
+    onRightRef.current = onSwipeRight
+  }, [onSwipeLeft, onSwipeRight])
 
   const onTouchStart = useCallback((e: React.TouchEvent) => {
     startRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
