@@ -22,7 +22,7 @@ Le code est dans `src/sync/` : `merge.ts` (fusion), `identity.ts` (identifiants)
 node --experimental-strip-types scripts/build-products.mjs
 ```
 
-Chaque autre langue a sa base, `public/products-<langue>.txt` : les produits vendus dans les pays où on la parle, avec leur nom dans cette langue. L'app ne télécharge que celle de la langue affichée. Pour les reconstruire (environ 4 minutes) :
+Chaque autre langue a sa base, `public/products-<langue>.txt` : les produits vendus dans les pays où on la parle, avec leur nom dans cette langue. L'app ne télécharge que celle de la langue affichée. Pour les reconstruire (environ 4 minutes ; en cas d'erreur 429, télécharger le fichier d'abord et donner son chemin dans `SOURCE`) :
 
 ```sh
 pip install duckdb

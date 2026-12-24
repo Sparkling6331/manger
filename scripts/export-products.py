@@ -3,7 +3,7 @@
     pip install duckdb
     python3 scripts/export-products.py en es de it pt
 
-Reads only the useful columns of the 8 GB file, then writes one <language>.csv.gz per language in the
+Reads only the useful columns of the 8 GB file, remotely or from the copy given by SOURCE, then writes one <language>.csv.gz per language in the
 folder given by OUT (default: products-export) for scripts/build-products.mjs.
 """
 import os
