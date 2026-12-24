@@ -6,7 +6,7 @@ const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files'
 const SCOPE = 'https://www.googleapis.com/auth/drive.file'
 const FILE_NAME = 'manger-data.json'
 // Public by design: it names the app, gives access to nothing, and Google only accepts it from the declared addresses.
-const CLIENT_ID = '473514495249-dijt7e05gff630dkufs8coadcdmo2g8i.apps.googleusercontent.com'
+const CLIENT_ID = '591429044605-d1oakt9vrr408jevq56koafb3fgu3gae.apps.googleusercontent.com'
 const K = { token: 'manger.token', linked: 'manger.linked', account: 'manger.account', owner: 'manger.owner' }
 
 interface TokenResponse { access_token?: string; expires_in?: number | string; scope?: string; error?: string }
@@ -27,11 +27,12 @@ export class AuthError extends Error {}
 
 export const isLinked = () => localStorage.getItem(K.linked) === '1'
 
-interface Token { value: string; exp: number; checked?: boolean }
+interface Token { value: string; exp: number; client: string; checked?: boolean }
 function storedToken(): Token | null {
   try {
     const t = JSON.parse(localStorage.getItem(K.token) ?? 'null')
-    return t && t.exp > Date.now() ? t : null
+    // An access given to another client ID (Scores', before 2.9) does not see this app's file.
+    return t && t.exp > Date.now() && t.client === CLIENT_ID ? t : null
   } catch { return null }
 }
 const readToken = () => storedToken()?.value ?? null
@@ -71,6 +72,7 @@ export async function signIn(): Promise<void> {
         if (r.scope && !r.scope.includes('drive.file')) return reject(new Error('Coche l’accès à Google Drive pour activer la synchronisation.'))
         localStorage.setItem(K.token, JSON.stringify({
           value: r.access_token,
+          client: CLIENT_ID,
           exp: Date.now() + (Number(r.expires_in ?? 3600) - 60) * 1000,
         }))
         localStorage.setItem(K.linked, '1')
