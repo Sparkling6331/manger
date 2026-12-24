@@ -6,7 +6,7 @@ Suivi des repas, des macros et du poids. Application web installable, hébergée
 
 Les données vivent dans le navigateur (IndexedDB) et l'app reste utilisable hors ligne. Une fois connecté dans **Profil → Google Drive**, l'app tient à jour un fichier `manger-data.json` dans le Drive.
 
-- **Identifiant client** : le même que Scores, qui est sur le même domaine. Il est repris automatiquement si Scores est configuré dans le même navigateur.
+- **Identifiant client** : intégré dans `src/sync/drive.ts`. Il est public et n'est accepté par Google que depuis les adresses déclarées dans le projet Google Cloud, le même que Scores.
 - **Autorisation** : `drive.file`, qui ne donne accès qu'aux fichiers créés par l'app.
 - **Rythme** : après chaque modification, au retour dans l'app, et toutes les 20 secondes tant qu'elle est à l'écran.
 - **Conflits** : la fusion se fait ligne par ligne, et la modification la plus récente gagne. Les suppressions sont enregistrées dans le fichier pour ne pas réapparaître.

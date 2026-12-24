@@ -5,7 +5,9 @@ const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files'
 // Only gives access to the files this app created, not to the rest of the Drive.
 const SCOPE = 'https://www.googleapis.com/auth/drive.file'
 const FILE_NAME = 'manger-data.json'
-const K = { client: 'manger.clientId', token: 'manger.token', linked: 'manger.linked', account: 'manger.account' }
+// Public by design: it names the app, gives access to nothing, and Google only accepts it from the declared addresses.
+const CLIENT_ID = '473514495249-dijt7e05gff630dkufs8coadcdmo2g8i.apps.googleusercontent.com'
+const K = { token: 'manger.token', linked: 'manger.linked', account: 'manger.account' }
 
 interface TokenResponse { access_token?: string; expires_in?: number | string; scope?: string; error?: string }
 interface TokenClient { requestAccessToken(o?: { prompt?: string }): void }
@@ -23,9 +25,6 @@ declare global {
 
 export class AuthError extends Error {}
 
-/** Scores runs on the same origin with the same Google project, so its client id works here too. */
-export const getClientId = () => localStorage.getItem(K.client) ?? localStorage.getItem('scores.clientId') ?? ''
-export const setClientId = (id: string) => localStorage.setItem(K.client, id.trim())
 export const isLinked = () => localStorage.getItem(K.linked) === '1'
 
 function readToken(): string | null {
@@ -55,7 +54,7 @@ export async function signIn(): Promise<void> {
   if (!window.google) await preloadGoogle()
   await new Promise<void>((resolve, reject) => {
     window.google!.accounts.oauth2.initTokenClient({
-      client_id: getClientId(),
+      client_id: CLIENT_ID,
       scope: SCOPE,
       // Spares the account list when several Google accounts are open.
       login_hint: localStorage.getItem(K.account) ?? undefined,
