@@ -22,6 +22,22 @@ Le code est dans `src/sync/` : `merge.ts` (fusion), `identity.ts` (identifiants)
 node --experimental-strip-types scripts/build-products.mjs
 ```
 
+Chaque autre langue a sa base, `public/products-<langue>.txt` : les produits vendus dans les pays où on la parle, avec leur nom dans cette langue. L'app ne télécharge que celle de la langue affichée. Pour les reconstruire (environ 4 minutes) :
+
+```sh
+pip install duckdb
+python3 scripts/export-products.py en es de it pt
+node --experimental-strip-types scripts/build-products.mjs es products-export/es.csv.gz
+```
+
+## Langues
+
+Français, anglais, espagnol, allemand, italien et portugais du Brésil. L'app suit la langue de l'appareil, l'anglais si elle n'y est pas ; **Profil → Langue** permet d'en choisir une autre.
+
+- Dans le code, le texte français sert de clé : `T('Étape {0} sur {1}', 1, 3)`. Les traductions sont dans `src/lang/<langue>.json`, et un texte sans traduction reste en français.
+- `src/lang/foods.json` traduit les noms des aliments fournis avec l'app. La base garde le nom français ; `foodName()` traduit à l'affichage. Les noms saisis par la personne ne sont jamais traduits.
+- `npm test` échoue s'il manque une traduction ou s'il en reste une inutilisée.
+
 ## Versions et mises à jour
 
 L'app compare sa version à `version.json` sur le site : à l'ouverture, au retour dans l'app, puis chaque minute. Si une version plus récente est en ligne, un bandeau propose « Mettre à jour ».

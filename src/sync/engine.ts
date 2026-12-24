@@ -1,3 +1,4 @@
+import { T } from '../i18n.ts'
 import { resetGuide } from '../guide'
 import { useSyncExternalStore } from 'react'
 import Dexie from 'dexie'
@@ -105,7 +106,7 @@ async function exchange(): Promise<void> {
     lastRev = await drive.update(fileId, merged)
     return settle(editsAtStart)
   }
-  throw new Error('Un autre appareil écrit en même temps. Nouvel essai dans un instant.')
+  throw new Error(T('Un autre appareil écrit en même temps. Nouvel essai dans un instant.'))
 }
 
 function settle(editsAtStart: number) {
@@ -157,7 +158,7 @@ export function syncNow(): Promise<void> {
       else if (e instanceof drive.OtherAccount) setState({ status: 'reauth', otherAccount: e.email })
       else if (e instanceof drive.AuthError) { running = null; return renew() }
       else if (!navigator.onLine || e instanceof TypeError || e?.name === 'TimeoutError') setState({ status: 'offline' })
-      else setState({ status: 'error', message: e instanceof Error ? e.message : 'Synchronisation impossible.' })
+      else setState({ status: 'error', message: e instanceof Error ? e.message : T('Synchronisation impossible.') })
     })
     .finally(() => { running = null })
   return running
@@ -181,7 +182,7 @@ export async function connect(): Promise<void> {
     if (state.otherAccount) setState({})
     await syncNow()
   } catch (e) {
-    setState({ status: drive.isLinked() ? 'reauth' : 'off', message: e instanceof Error ? e.message : 'Connexion impossible.' })
+    setState({ status: drive.isLinked() ? 'reauth' : 'off', message: e instanceof Error ? e.message : T('Connexion impossible.') })
   }
 }
 

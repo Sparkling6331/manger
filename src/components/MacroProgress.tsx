@@ -1,3 +1,4 @@
+import { T } from '../i18n.ts'
 import { pct } from '../utils'
 
 interface Props {
@@ -34,7 +35,7 @@ function CalorieRing({ calories, goal }: { calories: number; goal: number }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
         <span className="font-display text-[34px] font-extrabold leading-none tracking-tight tabular-nums">{Math.abs(remaining)}</span>
-        <span className="text-xs font-semibold text-white/85 mt-1">{remaining >= 0 ? 'kcal restantes' : 'kcal en trop'}</span>
+        <span className="text-xs font-semibold text-white/85 mt-1">{remaining >= 0 ? T('kcal restantes') : T('kcal en trop')}</span>
       </div>
     </div>
   )
@@ -43,9 +44,9 @@ function CalorieRing({ calories, goal }: { calories: number; goal: number }) {
 function MacroBar({ label, value, goal, color }: { label: string; value: number; goal: number; color: string }) {
   return (
     <div>
-      <div className="flex items-baseline justify-between mb-1.5 text-[13px] font-bold text-white">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 mb-1.5 text-[13px] font-bold text-white">
         <span>{label}</span>
-        <span className="tabular-nums">{Math.round(value)}<span className="text-white/75 font-semibold"> / {goal} g</span></span>
+        <span className="tabular-nums whitespace-nowrap">{Math.round(value)}<span className="text-white/75 font-semibold"> / {goal} g</span></span>
       </div>
       <div className="h-2 rounded-full bg-white/14 overflow-hidden">
         <div
@@ -62,9 +63,9 @@ export default function MacroProgress({ proteins, fats, carbs, calories, goals }
     <div className="flex items-center gap-5">
       <CalorieRing calories={calories} goal={goals.calories} />
       <div className="flex-1 space-y-3 min-w-0">
-        <MacroBar label="Protéines" value={proteins} goal={goals.proteins} color="#bcb1fc" />
-        <MacroBar label="Glucides" value={carbs} goal={goals.carbs} color="#ffd887" />
-        <MacroBar label="Lipides" value={fats} goal={goals.fats} color="#8fd8ea" />
+        <MacroBar label={T('Protéines')} value={proteins} goal={goals.proteins} color="#bcb1fc" />
+        <MacroBar label={T('Glucides')} value={carbs} goal={goals.carbs} color="#ffd887" />
+        <MacroBar label={T('Lipides')} value={fats} goal={goals.fats} color="#8fd8ea" />
       </div>
     </div>
   )

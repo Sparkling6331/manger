@@ -5,8 +5,10 @@ import './index.css'
 import App from './App.tsx'
 import { seedIfEmpty } from './seed.ts'
 import { startSync } from './sync/engine.ts'
+import { lang } from './i18n.ts'
 import { startUpdateChecks } from './update.ts'
 
+document.documentElement.lang = lang
 seedIfEmpty().then(startSync).catch(console.error)
 startUpdateChecks()
 

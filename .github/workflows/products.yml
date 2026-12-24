@@ -27,18 +27,35 @@ jobs:
       # Fails, and changes nothing, when the result looks wrong.
       - run: node --experimental-strip-types scripts/build-products.mjs
 
+      # The other languages: one failing must not hold back the rest, but the run still ends in red.
+      - name: Products of the other languages
+        id: others
+        continue-on-error: true
+        run: |
+          pip install duckdb
+          python3 scripts/export-products.py en es de it pt
+          status=0
+          for code in en es de it pt; do
+            node --experimental-strip-types scripts/build-products.mjs $code products-export/$code.csv.gz || status=1
+          done
+          exit $status
+
       - name: Publish the new base
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- public/products.txt; then
+          if git diff --quiet -- 'public/products*.txt'; then
             echo "Nothing new."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh Open Food Facts products" -- public/products.txt
+          git commit -m "Refresh Open Food Facts products" -- 'public/products*.txt'
           git pull --rebase origin main
           git push origin HEAD:main
           # A push made with this token does not start the deployment by itself.
           gh workflow run deploy.yml --ref main
+
+      - name: Report a language left on its previous base
+        if: steps.others.outcome == 'failure'
+        run: exit 1

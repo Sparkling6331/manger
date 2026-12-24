@@ -1,3 +1,4 @@
+import { T } from '../i18n.ts'
 import { useRef, useEffect } from 'react'
 import { Trash2 } from 'lucide-react'
 
@@ -61,7 +62,7 @@ export default function SwipeableRow({ isOpen, onOpen, onClose, onDelete, childr
       <div className="absolute right-0 inset-y-0 w-[76px] bg-red-500 flex items-center justify-center">
         <button
           onClick={onDelete}
-          aria-label="Supprimer"
+          aria-label={T('Supprimer')}
           tabIndex={isOpen ? 0 : -1}
           className="w-full h-full flex items-center justify-center active:bg-red-600"
         >

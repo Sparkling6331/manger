@@ -1,3 +1,4 @@
+import { LANGS, T, chosenLang, lang, locale, setLang } from '../i18n.ts'
 import { useState, useEffect } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Save, Download, Upload, Check, CircleHelp, List } from 'lucide-react'
@@ -20,10 +21,10 @@ export const OFF_LIMIT_KEY = 'offResultsLimit'
 export const OFF_LIMIT_DEFAULT = 25
 
 const ACTIVITY_OPTIONS = [
-  { value: 1.37, label: "Pas d'activité physique / emploi sédentaire" },
-  { value: 1.55, label: 'Sport 1 à 2 fois par semaine' },
-  { value: 1.70, label: 'Sport 3 à 4 fois par semaine' },
-  { value: 1.90, label: 'Sport tous les jours' },
+  { value: 1.37, label: T('Pas d\'activité physique / emploi sédentaire') },
+  { value: 1.55, label: T('Sport 1 à 2 fois par semaine') },
+  { value: 1.70, label: T('Sport 3 à 4 fois par semaine') },
+  { value: 1.90, label: T('Sport tous les jours') },
 ]
 
 function calcAge(birthDate: string): number {
@@ -61,12 +62,12 @@ function ResultCol({ label, needs, onApply, active }: ResultColProps) {
     <div className={`flex-1 rounded-xl p-3 border-2 transition-colors ${active ? 'border-green-500 bg-green-50' : 'border-gray-100 bg-gray-50'}`}>
       <p className="text-xs font-semibold text-gray-500 mb-2 text-center">{label}</p>
       <div className="space-y-1.5 text-sm">
-        <Row label="IMC" value={`${needs.imc}`} />
-        <Row label="BMR" value={`${needs.bmr} kcal`} />
-        <Row label="Objectif" value={`${needs.tdee} kcal`} highlight />
-        <Row label="Protéines" value={`${needs.proteins} g`} />
-        <Row label="Glucides" value={`${needs.carbs} g`} />
-        <Row label="Lipides" value={`${needs.fats} g`} />
+        <Row label={T('IMC')} value={`${needs.imc}`} />
+        <Row label={T('BMR')} value={T('{0} kcal', needs.bmr)} />
+        <Row label={T('Objectif')} value={T('{0} kcal', needs.tdee)} highlight />
+        <Row label={T('Protéines')} value={`${needs.proteins} g`} />
+        <Row label={T('Glucides')} value={`${needs.carbs} g`} />
+        <Row label={T('Lipides')} value={`${needs.fats} g`} />
       </div>
       <button
         onClick={onApply}
@@ -75,7 +76,7 @@ function ResultCol({ label, needs, onApply, active }: ResultColProps) {
         }`}
       >
         {active && <Check size={13} />}
-        {active ? 'Objectifs actifs' : 'Utiliser ces objectifs'}
+        {active ? T('Objectifs actifs') : T('Utiliser ces objectifs')}
       </button>
     </div>
   )
@@ -83,9 +84,9 @@ function ResultCol({ label, needs, onApply, active }: ResultColProps) {
 
 function describe(t: Tables): string {
   const days = [...new Set(t.mealEntries.map(r => (r as unknown as MealEntry).date))].sort()
-  const day = (d: string) => new Date(d + 'T12:00').toLocaleDateString('fr-FR')
-  const meals = days.length ? `${t.mealEntries.length} aliments mangés, du ${day(days[0])} au ${day(days.at(-1)!)}` : 'Aucun repas'
-  return `${meals} · ${t.weightEntries.length} pesées · ${t.recipes.length} recettes · ${t.foods.length} aliments dans l’index`
+  const day = (d: string) => new Date(d + 'T12:00').toLocaleDateString(locale)
+  const meals = days.length ? T('{0} aliments mangés, du {1} au {2}', t.mealEntries.length, day(days[0]), day(days.at(-1)!)) : T('Aucun repas')
+  return T('{0} · {1} pesées · {2} recettes · {3} aliments dans l’index', meals, t.weightEntries.length, t.recipes.length, t.foods.length)
 }
 
 function Row({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
@@ -168,16 +169,16 @@ export default function Profile() {
         await db.offProducts.bulkDelete(ids)
       }
       localStorage.removeItem(OFF_META_KEY)
-      toast('Ancienne base supprimée')
+      toast(T('Ancienne base supprimée'))
     } catch {
-      toast('Suppression interrompue, réessaie.')
+      toast(T('Suppression interrompue, réessaie.'))
     } finally {
       setRemoving(false)
     }
   }
 
   async function handleSave() {
-    if (example && !Object.keys(form).length) { toast('Complète d’abord ton profil ou tes objectifs.'); return }
+    if (example && !Object.keys(form).length) { toast(T('Complète d’abord ton profil ou tes objectifs.')); return }
     const goals = { ...(needsLean ? {
       calories: needsLean.tdee, proteins: needsLean.proteins, carbs: needsLean.carbs, fats: needsLean.fats,
     } : DEFAULT_GOALS) }
@@ -194,13 +195,13 @@ export default function Profile() {
 
   async function handleErase() {
     if (!window.confirm(isLinked()
-      ? 'Effacer les données de Manger sur cet appareil ? Ton fichier Google Drive est conservé, mais les modifications pas encore envoyées seront perdues.'
-      : 'Effacer les données de Manger sur cet appareil ? Sans sauvegarde, elles seront perdues définitivement.')) return
+      ? T('Effacer les données de Manger sur cet appareil ? Ton fichier Google Drive est conservé, mais les modifications pas encore envoyées seront perdues.')
+      : T('Effacer les données de Manger sur cet appareil ? Sans sauvegarde, elles seront perdues définitivement.'))) return
     try {
       await eraseDevice()
-      toast('Données effacées de cet appareil')
+      toast(T('Données effacées de cet appareil'))
     } catch {
-      toast('Effacement impossible, réessaie.')
+      toast(T('Effacement impossible, réessaie.'))
     }
   }
 
@@ -234,18 +235,18 @@ export default function Profile() {
       // The file kept in Google Drive by the synchronization can be read too.
       const source = data?.app === 'manger' ? { ...data.tables, version: 3 } : data
       const tables = fromBackup(source)
-      if (!SYNC_TABLES.some(t => tables[t].length)) throw new Error('aucune donnée Manger dans ce fichier')
+      if (!SYNC_TABLES.some(t => tables[t].length)) throw new Error(T('aucune donnée Manger dans ce fichier'))
       setBackup({ name: file.name, tables, present: SYNC_TABLES.filter(t => Array.isArray(source[t])), limit: source.settings?.offResultsLimit })
     } catch (err) {
-      alert(`Erreur d'importation : ${err instanceof SyntaxError ? 'fichier illisible' : err instanceof Error ? err.message : 'fichier invalide'}`)
+      alert(T('Erreur d\'importation : {0}', err instanceof SyntaxError ? T('fichier illisible') : err instanceof Error ? err.message : T('fichier invalide')))
     }
   }
 
   async function restore(replace: boolean) {
     if (!backup) return
     if (replace && !window.confirm(isLinked()
-      ? 'Effacer les données actuelles, ici et sur tes autres appareils, et les remplacer par ce fichier ?'
-      : 'Effacer les données actuelles et les remplacer par ce fichier ?')) return
+      ? T('Effacer les données actuelles, ici et sur tes autres appareils, et les remplacer par ce fichier ?')
+      : T('Effacer les données actuelles et les remplacer par ce fichier ?'))) return
     try {
       if (replace) {
         await db.transaction('rw', SYNC_TABLES.map(t => db.table(t)), async () => {
@@ -263,65 +264,65 @@ export default function Profile() {
         await mergeBackup(backup.tables)
       }
       setBackup(null)
-      toast(replace ? 'Données remplacées' : 'Sauvegarde ajoutée')
+      toast(replace ? T('Données remplacées') : T('Sauvegarde ajoutée'))
     } catch (err) {
-      alert(`Erreur d'importation : ${err instanceof Error ? err.message : 'fichier invalide'}`)
+      alert(T('Erreur d\'importation : {0}', err instanceof Error ? err.message : T('fichier invalide')))
     }
   }
 
-  if (!profile) return <div className="p-4 text-gray-400">Chargement…</div>
+  if (!profile) return <div className="p-4 text-gray-400">{T('Chargement…')}</div>
 
   return (
     <div className="p-4 space-y-4 pb-8">
       <div className="flex items-center justify-between pt-2">
-        <h1 className="page-title">Profil</h1>
-        <button className="chip !min-h-11 !px-4" onClick={() => navigate('/help')}><CircleHelp size={18} /> Aide</button>
+        <h1 className="page-title">{T('Profil')}</h1>
+        <button className="chip !min-h-11 !px-4" onClick={() => navigate('/help')}><CircleHelp size={18} /> {T('Aide')}</button>
       </div>
 
       <SyncCard />
 
       {/* Personal data */}
       <div data-guide={needsLean ? undefined : 'goals'} className="card p-4 space-y-3">
-        <h2 className="section-label">Données personnelles</h2>
-        {example && <p className="text-sm text-gray-500">Remplis ces cases pour calculer tes besoins, ou saisis directement tes objectifs plus bas.</p>}
+        <h2 className="section-label">{T('Données personnelles')}</h2>
+        {example && <p className="text-sm text-gray-500">{T('Remplis ces cases pour calculer tes besoins, ou saisis directement tes objectifs plus bas.')}</p>}
 
         <div className="grid gap-3" style={{ gridTemplateColumns: '3fr 2fr' }}>
           <div>
-            <label className="text-[13px] font-medium text-gray-500">Date de naissance</label>
+            <label className="text-[13px] font-medium text-gray-500">{T('Date de naissance')}</label>
             <input type="date" className="field"
               value={form.birthDate ?? ''} onChange={e => update({ birthDate: e.target.value })} />
           </div>
           <div>
-            <label className="text-[13px] font-medium text-gray-500">Genre</label>
+            <label className="text-[13px] font-medium text-gray-500">{T('Genre')}</label>
             <select className="field"
               value={form.gender ?? ''} onChange={e => update({ gender: e.target.value as 'male' | 'female' })}>
-              {!form.gender && <option value="" disabled>Choisir</option>}
-              <option value="male">Homme</option>
-              <option value="female">Femme</option>
+              {!form.gender && <option value="" disabled>{T('Choisir')}</option>}
+              <option value="male">{T('Homme')}</option>
+              <option value="female">{T('Femme')}</option>
             </select>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-[13px] font-medium text-gray-500">Poids actuel (kg)</label>
+            <label className="text-[13px] font-medium text-gray-500">{T('Poids actuel (kg)')}</label>
             <input type="number" inputMode="decimal" className="field"
               value={form.currentWeight ?? ''} onChange={e => update({ currentWeight: parseFloat(e.target.value) })} />
           </div>
           <div>
-            <label className="text-[13px] font-medium text-gray-500">Poids de référence (kg)</label>
-            <input type="number" inputMode="decimal" placeholder="masse maigre" className="field"
+            <label className="text-[13px] font-medium text-gray-500">{T('Poids de référence (kg)')}</label>
+            <input type="number" inputMode="decimal" placeholder={T('masse maigre')} className="field"
               value={form.targetWeight ?? ''} onChange={e => update({ targetWeight: parseFloat(e.target.value) })} />
           </div>
           <div className="col-span-2">
-            <label className="text-[13px] font-medium text-gray-500">Taille (cm)</label>
+            <label className="text-[13px] font-medium text-gray-500">{T('Taille (cm)')}</label>
             <input type="number" inputMode="numeric" className="field"
               value={form.height ?? ''} onChange={e => update({ height: parseInt(e.target.value) })} />
           </div>
         </div>
 
         <div>
-          <label className="text-[13px] font-medium text-gray-500">Activité physique</label>
+          <label className="text-[13px] font-medium text-gray-500">{T('Activité physique')}</label>
           <select className="field"
             value={form.activityLevel ?? 1.55} onChange={e => update({ activityLevel: parseFloat(e.target.value) })}>
             {ACTIVITY_OPTIONS.map(o => (
@@ -330,25 +331,23 @@ export default function Profile() {
           </select>
         </div>
 
-        {age > 0 && <p className="text-xs text-gray-400">Âge calculé : {age} ans</p>}
+        {age > 0 && <p className="text-xs text-gray-400">{T('Âge calculé : {0} ans', age)}</p>}
       </div>
 
       {/* Results */}
       {needsActual && needsLean && (
         <div className="card p-4 space-y-3">
-          <h2 className="section-label">Besoins calculés</h2>
-          <p className="text-xs text-gray-400">
-            Formule Mifflin-St Jeor × coefficient activité · P 15% · G 55/50% · L 30/35%. Estimation pour adultes, qui ne remplace pas un avis médical.
-          </p>
+          <h2 className="section-label">{T('Besoins calculés')}</h2>
+          <p className="text-xs text-gray-400">{T('Formule Mifflin-St Jeor × coefficient activité · P 15% · G 55/50% · L 30/35%. Estimation pour adultes, qui ne remplace pas un avis médical.')}</p>
           <div className="flex gap-3">
             <ResultCol
-              label={`Poids réel (${w} kg)`}
+              label={T('Poids réel ({0} kg)', w)}
               needs={needsActual}
               active={activeCol === 'actual'}
               onApply={() => applyGoals('actual')}
             />
             <ResultCol
-              label={`Référence (${wLean} kg)`}
+              label={T('Référence ({0} kg)', wLean)}
               needs={needsLean}
               active={activeCol === 'lean'}
               onApply={() => applyGoals('lean')}
@@ -359,12 +358,12 @@ export default function Profile() {
 
       {/* Manual goals override */}
       <div className="card p-4 space-y-3">
-        <h2 className="section-label">Objectifs journaliers (modifiables)</h2>
+        <h2 className="section-label">{T('Objectifs journaliers (modifiables)')}</h2>
         <div className="grid grid-cols-2 gap-3">
           {(['calories', 'proteins', 'carbs', 'fats'] as const).map(key => (
             <div key={key}>
               <label className="text-[13px] font-medium text-gray-500">
-                {key === 'calories' ? 'Calories (kcal)' : key === 'proteins' ? 'Protéines (g)' : key === 'carbs' ? 'Glucides (g)' : 'Lipides (g)'}
+                {key === 'calories' ? T('Calories (kcal)') : key === 'proteins' ? T('Protéines (g)') : key === 'carbs' ? T('Glucides (g)') : T('Lipides (g)')}
               </label>
               <input type="number" inputMode="numeric"
                 className="field"
@@ -384,19 +383,27 @@ export default function Profile() {
         }`}
       >
         <Save size={16} />
-        {saved ? 'Enregistré !' : 'Enregistrer'}
+        {saved ? T('Enregistré !') : T('Enregistrer')}
       </button>
+
+      <div className="card p-4 flex items-center justify-between gap-3">
+        <label htmlFor="language" className="section-label">{T('Langue')}</label>
+        <select id="language" className="field !w-auto !mt-0" value={chosenLang} onChange={e => setLang(e.target.value)}>
+          <option value="">{T('Automatique')}</option>
+          {Object.entries(LANGS).map(([code, name]) => <option key={code} value={code} lang={code}>{name}</option>)}
+        </select>
+      </div>
 
       {/* Built-in products */}
       <div className="card p-4 space-y-3">
-        <h2 className="section-label">Produits du commerce</h2>
+        <h2 className="section-label">{T('Produits du commerce')}</h2>
         <p className="text-sm text-gray-500">
           {typeof base === 'string'
-            ? (base === 'loading' ? 'Chargement…' : 'Les produits n’ont pas pu être chargés.')
-            : `${base.products.length.toLocaleString('fr-FR')} produits inclus dans l’app, disponibles hors ligne. Base du ${new Date(base.date).toLocaleDateString('fr-FR')}.`}
+            ? (base === 'loading' ? T('Chargement…') : T('Les produits n’ont pas pu être chargés.'))
+            : T('{0} produits inclus dans l’app, disponibles hors ligne. Base du {1}.', base.products.length.toLocaleString(locale), new Date(base.date).toLocaleDateString(locale))}
         </p>
         <div className="flex items-center justify-between gap-3">
-          <label htmlFor="off-limit" className="text-sm text-gray-500">Produits affichés par recherche</label>
+          <label htmlFor="off-limit" className="text-sm text-gray-500">{T('Produits affichés par recherche')}</label>
           <input
             id="off-limit"
             type="number" inputMode="numeric" min="5" max="50"
@@ -411,45 +418,41 @@ export default function Profile() {
         </div>
         {importedCount > 0 && (
           <>
-            <p className="text-sm text-gray-500">
-              L’ancienne base que tu avais importée ({importedCount.toLocaleString('fr-FR')} produits) ne sert plus et occupe de la place.
-            </p>
+            <p className="text-sm text-gray-500">{T('L’ancienne base que tu avais importée ({0} produits) ne sert plus et occupe de la place.', importedCount.toLocaleString(locale))}</p>
             <button onClick={removeImported} disabled={removing} className="btn-secondary w-full disabled:opacity-60">
-              {removing ? 'Suppression…' : 'Supprimer l’ancienne base'}
+              {removing ? T('Suppression…') : T('Supprimer l’ancienne base')}
             </button>
           </>
         )}
         <p className="text-xs text-gray-400">
-          Données <a className="underline" href="https://fr.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a>, sous licence{' '}
+          {T('Données')} <a className="underline" href={`https://world${lang === 'en' ? '' : `-${lang}`}.openfoodfacts.org`} target="_blank" rel="noreferrer">Open Food Facts</a>, {T('sous licence')}{' '}
           <a className="underline" href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL</a>.
         </p>
       </div>
 
       {/* Food index */}
       <div className="card p-4 space-y-3">
-        <h2 className="section-label">Index des aliments</h2>
-        <p className="text-xs text-gray-400">Consulter, modifier ou supprimer les aliments de la base locale.</p>
+        <h2 className="section-label">{T('Index des aliments')}</h2>
+        <p className="text-xs text-gray-400">{T('Consulter, modifier ou supprimer les aliments de la base locale.')}</p>
         <button
           onClick={() => navigate('/foods')}
           className="w-full flex items-center justify-center gap-2 py-3.5 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-medium text-gray-700 active:bg-gray-100 transition-colors"
         >
-          <List size={15} /> Gérer l'index des aliments
+          <List size={15} /> {T('Gérer l\'index des aliments')}
         </button>
       </div>
 
       {/* Sync */}
       <div className="card p-4 space-y-3">
-        <h2 className="section-label">Sauvegarde dans un fichier</h2>
-        <p className="text-xs text-gray-400">
-          Le fichier contient : index des aliments, recettes, repas, historique, poids, profil et réglages.
-        </p>
+        <h2 className="section-label">{T('Sauvegarde dans un fichier')}</h2>
+        <p className="text-xs text-gray-400">{T('Le fichier contient : index des aliments, recettes, repas, historique, poids, profil et réglages.')}</p>
         <div className="flex gap-3">
           <button onClick={handleExport}
             className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-medium text-gray-700 active:bg-gray-100 transition-colors">
-            <Download size={15} /> Exporter
+            <Download size={15} /> {T('Exporter')}
           </button>
           <label className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-medium text-gray-700 cursor-pointer active:bg-gray-100 transition-colors">
-            <Upload size={15} /> Importer
+            <Upload size={15} /> {T('Importer')}
             <input type="file" accept=".json" className="hidden" onChange={readBackup} />
           </label>
         </div>
@@ -457,19 +460,19 @@ export default function Profile() {
           <div className="rounded-2xl bg-green-50 p-4 space-y-3" role="status">
             <p className="text-sm font-semibold text-gray-800 break-all">{backup.name}</p>
             <p className="text-sm text-gray-500">{describe(backup.tables)}</p>
-            <button onClick={() => restore(false)} className="btn-primary w-full">Ajouter à mes données</button>
-            <p className="text-xs text-gray-400">Complète tes données. Ce que tu as modifié ou supprimé depuis cette sauvegarde est conservé tel quel.</p>
+            <button onClick={() => restore(false)} className="btn-primary w-full">{T('Ajouter à mes données')}</button>
+            <p className="text-xs text-gray-400">{T('Complète tes données. Ce que tu as modifié ou supprimé depuis cette sauvegarde est conservé tel quel.')}</p>
             <div className="flex justify-between text-sm font-semibold">
-              <button onClick={() => restore(true)} className="py-2 text-red-500">Tout remplacer</button>
-              <button onClick={() => setBackup(null)} className="py-2 text-gray-500">Annuler</button>
+              <button onClick={() => restore(true)} className="py-2 text-red-500">{T('Tout remplacer')}</button>
+              <button onClick={() => setBackup(null)} className="py-2 text-gray-500">{T('Annuler')}</button>
             </div>
           </div>
         )}
-        <button onClick={handleErase} className="block mx-auto py-2 text-sm font-semibold text-red-500">Effacer les données de cet appareil</button>
+        <button onClick={handleErase} className="block mx-auto py-2 text-sm font-semibold text-red-500">{T('Effacer les données de cet appareil')}</button>
       </div>
-      <p className="text-center text-xs text-gray-400">Manger · v{APP_VERSION}</p>
+      <p className="text-center text-xs text-gray-400">{T('Manger · v{0}', APP_VERSION)}</p>
       <p className="text-center text-xs text-gray-400">
-        {[['presentation', 'Présentation'], ['confidentialite', 'Confidentialité'], ['conditions', 'Conditions']].map(([page, label], i) => (
+        {[['presentation', T('Présentation')], ['confidentialite', T('Confidentialité')], ['conditions', T('Conditions')]].map(([page, label], i) => (
           <span key={page}>{i > 0 && ' · '}<a className="underline inline-block py-2" href={`${import.meta.env.BASE_URL}${page}.html`}>{label}</a></span>
         ))}
       </p>

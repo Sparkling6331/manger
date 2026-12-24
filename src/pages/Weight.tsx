@@ -1,3 +1,4 @@
+import { T, locale } from '../i18n.ts'
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Plus, X } from 'lucide-react'
@@ -15,7 +16,7 @@ function formatEntryDate(dateStr: string) {
     month: 'short',
     ...(d.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }),
   }
-  return d.toLocaleDateString('fr-FR', opts)
+  return d.toLocaleDateString(locale, opts)
 }
 
 // Smooth cubic bezier path through a list of [x, y] points
@@ -184,13 +185,13 @@ export default function Weight() {
   return (
     <div className="p-4 space-y-4">
       <div className="flex items-center justify-between pt-2">
-        <h1 className="page-title">Poids</h1>
+        <h1 className="page-title">{T('Poids')}</h1>
         <button
           data-guide="weigh"
           onClick={() => setShowAdd(true)}
           className="flex items-center gap-1.5 bg-accent text-on-accent text-sm font-semibold px-4 py-2.5 rounded-2xl"
         >
-          <Plus size={16} /> Peser
+          <Plus size={16} /> {T('Peser')}
         </button>
       </div>
 
@@ -199,7 +200,7 @@ export default function Weight() {
         <div className="card p-4">
           <div className="flex items-end justify-between mb-1">
             <div>
-              <p className="text-sm text-gray-400">Dernier relevé</p>
+              <p className="text-sm text-gray-400">{T('Dernier relevé')}</p>
               <p className="text-3xl font-bold text-gray-800">
                 {latest.weight} <span className="text-lg font-normal text-gray-400">kg</span>
               </p>
@@ -212,8 +213,8 @@ export default function Weight() {
           </div>
           {profile?.targetWeight && (
             <p className="text-xs text-gray-400">
-              Objectif : {profile.targetWeight} kg
-              {' · '}Reste : <span className="font-medium">{(latest.weight - profile.targetWeight).toFixed(1)} kg</span>
+              {T('Objectif : {0} kg', profile.targetWeight)}
+              {' · '}{T('Reste : {0} kg', (latest.weight - profile.targetWeight).toFixed(1))}
             </p>
           )}
         </div>
@@ -222,7 +223,7 @@ export default function Weight() {
       {/* Chart */}
       {sorted.length >= 2 && (
         <div className="card p-4">
-          <p className="text-sm font-semibold text-gray-600 mb-3">Évolution</p>
+          <p className="text-sm font-semibold text-gray-600 mb-3">{T('Évolution')}</p>
           <WeightChart entries={sorted} targetWeight={profile?.targetWeight} />
         </div>
       )}
@@ -230,7 +231,7 @@ export default function Weight() {
       {/* List */}
       <div className="card overflow-hidden">
         {(entries ?? []).length === 0 && (
-          <p className="text-center text-sm text-gray-400 py-8">Aucun relevé pour l'instant.</p>
+          <p className="text-center text-sm text-gray-400 py-8">{T('Aucun relevé pour l\'instant.')}</p>
         )}
         {(entries ?? []).map(e => (
           <div key={e.id} className="flex items-center justify-between px-4 py-3 border-b border-gray-50 last:border-0">
@@ -250,7 +251,7 @@ export default function Weight() {
             </div>
             <SheetHint />
             <div className="flex justify-between items-center px-4 py-4 border-b border-gray-100">
-              <h2 className="font-semibold text-gray-800">Ajouter un relevé</h2>
+              <h2 className="font-semibold text-gray-800">{T('Ajouter un relevé')}</h2>
               <button onClick={() => setShowAdd(false)} className="p-2 -mr-2 text-gray-400 active:bg-gray-100 rounded-xl">
                 <X size={20} />
               </button>
@@ -269,9 +270,7 @@ export default function Weight() {
                 />
                 <span className="text-gray-400 text-lg font-medium">kg</span>
               </div>
-              <button onClick={handleAdd} className="btn-primary w-full">
-                Enregistrer
-              </button>
+              <button onClick={handleAdd} className="btn-primary w-full">{T('Enregistrer')}</button>
             </div>
           </div>
         </>

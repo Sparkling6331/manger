@@ -1,3 +1,4 @@
+import { T } from '../i18n.ts'
 import { useNavigate } from 'react-router-dom'
 import { Cloud, CloudAlert, CloudCheck, CloudOff, RefreshCw } from 'lucide-react'
 import { connect, needsAction, syncNow, useSync } from '../sync/engine'
@@ -8,12 +9,12 @@ export default function SyncPill() {
   const { status, pending } = useSync()
 
   const view = {
-    off:     { icon: Cloud,      label: 'Synchroniser', run: () => navigate('/profile') },
-    syncing: { icon: RefreshCw,  label: 'Synchro…',     run: () => {} },
-    ok:      { icon: CloudCheck, label: pending ? 'À envoyer' : 'À jour', run: () => syncNow() },
-    offline: { icon: CloudOff,   label: 'Hors ligne',   run: () => syncNow() },
-    reauth:  { icon: CloudAlert, label: 'Reconnecter',  run: () => connect() },
-    error:   { icon: CloudAlert, label: 'Réessayer',    run: () => syncNow() },
+    off:     { icon: Cloud,      label: T('Synchroniser'), run: () => navigate('/profile') },
+    syncing: { icon: RefreshCw,  label: T('Synchro…'),     run: () => {} },
+    ok:      { icon: CloudCheck, label: pending ? T('À envoyer') : T('À jour'), run: () => syncNow() },
+    offline: { icon: CloudOff,   label: T('Hors ligne'),   run: () => syncNow() },
+    reauth:  { icon: CloudAlert, label: T('Reconnecter'),  run: () => connect() },
+    error:   { icon: CloudAlert, label: T('Réessayer'),    run: () => syncNow() },
   }[status]
   const urgent = status === 'reauth' || status === 'error'
   const showLabel = needsAction(status)
@@ -28,7 +29,7 @@ export default function SyncPill() {
       }`}
     >
       <view.icon size={16} className={status === 'syncing' ? 'animate-spin' : ''} />
-      {showLabel && view.label}
+      {showLabel && <span className={status === 'off' ? 'max-[359px]:hidden' : ''}>{view.label}</span>}
     </button>
   )
 }

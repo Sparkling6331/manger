@@ -1,3 +1,4 @@
+import { T } from './i18n.ts'
 import { useSyncExternalStore } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
@@ -59,9 +60,9 @@ export function useGuide() {
   const profile = useLiveQuery(() => db.profile.get(1))
   const ready = meals !== undefined && profile !== undefined
   const steps: Step[] = [
-    { id: 'food', label: 'Noter un premier aliment', done: !!meals },
-    { id: 'goals', label: 'Régler mes objectifs', done: ready && !isExample(profile) },
-    { id: 'drive', label: 'Mettre mes repas à l’abri', done: sync.status !== 'off' },
+    { id: 'food', label: T('Noter un premier aliment'), done: !!meals },
+    { id: 'goals', label: T('Régler mes objectifs'), done: ready && !isExample(profile) },
+    { id: 'drive', label: T('Mettre mes repas à l’abri'), done: sync.status !== 'off' },
   ]
   const next = ready ? steps.find(s => !s.done) ?? null : null
   // Someone who already has a profile knows the app: no first steps unless they ask.

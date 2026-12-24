@@ -1,3 +1,4 @@
+import { T, foodName } from '../i18n.ts'
 import { useDeferredValue, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { X, Search, Plus, Check, ChevronLeft } from 'lucide-react'
@@ -52,10 +53,12 @@ interface Props {
 
 const keyOf = (c: Candidate) => habitKey({ foodName: c.name, baseUnit: c.unit, portionLabel: c.portionLabel })
 
+const localName = (c: Candidate): Candidate => ({ ...c, name: foodName(c.name) })
+
 function unitOf(c: Candidate): string {
-  if (c.portionLabel) return c.portionLabel
+  if (c.portionLabel) return T(c.portionLabel)
   if (c.unit !== 1) return 'g'
-  return c.recipeId ? 'part' : 'u'
+  return c.recipeId ? T('part') : T('u')
 }
 
 // ── shared sub-components ──────────────────────────────
@@ -64,10 +67,10 @@ function MacroGrid({ cal, prot, carbs, fats }: { cal: number; prot: number; carb
   return (
     <div className="bg-green-50 rounded-2xl p-4 grid grid-cols-4 gap-1 text-center">
       {[
-        { val: Math.round(cal), label: 'kcal' },
-        { val: prot, label: 'prot.' },
-        { val: carbs, label: 'gluc.' },
-        { val: fats, label: 'lip.' },
+        { val: Math.round(cal), label: T('kcal') },
+        { val: prot, label: T('prot.') },
+        { val: carbs, label: T('gluc.') },
+        { val: fats, label: T('lip.') },
       ].map(({ val, label }) => (
         <div key={label}>
           <p className="text-base font-bold text-gray-800">{val}</p>
@@ -84,8 +87,8 @@ function ActionBar({ onBack, onConfirm }: { onBack: () => void; onConfirm: () =>
       className="shrink-0 px-4 pt-3 border-t border-gray-100 flex gap-3 bg-card"
       style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
     >
-      <button onClick={onBack} className="btn-secondary px-5">Retour</button>
-      <button onClick={onConfirm} className="btn-primary flex-1">Ajouter</button>
+      <button onClick={onBack} className="btn-secondary px-5">{T('Retour')}</button>
+      <button onClick={onConfirm} className="btn-primary flex-1">{T('Ajouter')}</button>
     </div>
   )
 }
@@ -93,11 +96,11 @@ function ActionBar({ onBack, onConfirm }: { onBack: () => void; onConfirm: () =>
 function SheetHeader({ onBack, onClose, title }: { onBack: () => void; onClose: () => void; title?: string }) {
   return (
     <div className="flex items-center gap-1 px-3 py-2.5 border-b border-gray-100 shrink-0">
-      <button aria-label="Retour" onClick={onBack} className="text-gray-400 p-2 active:bg-gray-100 rounded-xl">
+      <button aria-label={T('Retour')} onClick={onBack} className="text-gray-400 p-2 active:bg-gray-100 rounded-xl">
         <ChevronLeft size={22} />
       </button>
       {title && <span className="text-base font-semibold text-gray-800 flex-1 truncate">{title}</span>}
-      <button aria-label="Fermer" onClick={onClose} className="text-gray-400 p-2 active:bg-gray-100 rounded-xl">
+      <button aria-label={T('Fermer')} onClick={onClose} className="text-gray-400 p-2 active:bg-gray-100 rounded-xl">
         <X size={20} />
       </button>
     </div>
@@ -112,7 +115,7 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
   const [manual, setManual] = useState<ManualForm>({ name: '', calories: 0, proteins: 0, carbs: 0, fats: 0 })
   const [manualQty, setManualQty] = useState('100')
   const [manualUnit, setManualUnit] = useState<ManualUnit>('100g')
-  const [portionLabel, setPortionLabel] = useState('portion')
+  const [portionLabel, setPortionLabel] = useState(T('portion'))
   const [portionWeight, setPortionWeight] = useState('')
   const [added, setAdded] = useState<{ key: string; text: string; undo?: Undo }[]>([])
   // After the first letter the sheet keeps its full height, so the field stays in place under the finger.
@@ -126,7 +129,8 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
   // Ranked once per meal, so the list does not move under the finger after each addition.
   const ready = past !== undefined
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const habits = useMemo(() => rankHabits(past ?? [], meal, today()).map(h => fromEntry(h.last)), [ready, meal])
+  const habits = useMemo(() => rankHabits(past ?? [], meal, today())
+    .map(h => localName(fromEntry(h.last))), [ready, meal])
 
   /** Everything known on this device; foods already eaten come with their last quantity. */
   const own = useMemo(() => {
@@ -136,7 +140,7 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
       ...[
         ...(recipes ?? []).map(fromRecipe),
         ...(foods ?? []).filter(f => f.category !== 'recipe').map(fromFood),
-      ].filter(c => !eaten.has(keyOf(c))),
+      ].map(localName).filter(c => !eaten.has(keyOf(c))),
     ]
   }, [habits, foods, recipes])
   const base = useProductBase()
@@ -200,17 +204,17 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
     setManual({ name: query.trim(), calories: 0, proteins: 0, carbs: 0, fats: 0 })
     setManualQty('100')
     setManualUnit('100g')
-    setPortionLabel('portion')
+    setPortionLabel(T('portion'))
     setPortionWeight('')
     setMode('manual')
   }
 
   async function handleAddManual() {
     const isPortion = manualUnit === 'portion'
-    const label = isPortion ? (portionLabel.trim() || 'portion') : undefined
+    const label = isPortion ? (portionLabel.trim() || T('portion')) : undefined
     const perUnit = isPortion ? (parseFloat(portionWeight) || 100) / 100 : 1
     const food = {
-      name: manual.name.trim() || 'Aliment personnalisé',
+      name: manual.name.trim() || T('Aliment personnalisé'),
       unit: isPortion ? 1 : 100,
       portionLabel: label,
       calories: round(manual.calories * perUnit),
@@ -242,12 +246,12 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
   // In a tour, or while a new person adds a first food.
   const teaching = guide.tour ? guide.step?.sheet || !meal : !!meal && guide.mode === 'run'
   const hint = !teaching ? null
-    : added.length > 0 && !searching && mode === 'search' ? (guide.tour || added.length === 1 ? 'C’est noté ! Ajoute autre chose, ou touche « Terminé ».' : null)
+    : added.length > 0 && !searching && mode === 'search' ? (guide.tour || added.length === 1 ? T('C’est noté ! Ajoute autre chose, ou touche « Terminé ».') : null)
     : !guide.tour && guide.next?.id !== 'food' ? null
-    : mode === 'quantity' ? 'Indique la quantité, puis touche « Ajouter ».'
-    : mode === 'manual' ? 'Recopie les valeurs de l’emballage, puis touche « Ajouter ».'
-    : searching ? 'Touche + pour l’ajouter tel quel, ou son nom pour changer la quantité.'
-    : 'Tape le nom d’un aliment, par exemple « banane ».'
+    : mode === 'quantity' ? T('Indique la quantité, puis touche « Ajouter ».')
+    : mode === 'manual' ? T('Recopie les valeurs de l’emballage, puis touche « Ajouter ».')
+    : searching ? T('Touche + pour l’ajouter tel quel, ou son nom pour changer la quantité.')
+    : T('Tape le nom d’un aliment, par exemple « banane ».')
 
   // ── render ─────────────────────────────────────────────
 
@@ -269,15 +273,15 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
         {mode === 'search' && (
           <>
             {meal && (
-              <div className="grid grid-cols-4 gap-1.5 px-3 pt-3 shrink-0" role="group" aria-label="Repas">
+              <div className="grid grid-cols-4 gap-1.5 px-3 pt-3 shrink-0" role="group" aria-label={T('Repas')}>
                 {MEAL_ORDER.map(m => (
                   <button
                     key={m}
                     aria-pressed={m === meal}
                     onClick={() => onMealChange?.(m)}
-                    className={`min-h-10 rounded-xl text-[13px] font-semibold ${m === meal ? 'bg-accent text-on-accent' : 'text-gray-500 active:bg-gray-50'}`}
+                    className={`min-h-10 rounded-xl text-[13px] max-[359px]:text-[11.5px] font-semibold ${m === meal ? 'bg-accent text-on-accent' : 'text-gray-500 active:bg-gray-50'}`}
                   >
-                    {m === 'breakfast' ? 'Matin' : MEAL_META[m].label}
+                    {m === 'breakfast' ? T('Matin') : MEAL_META[m].label}
                   </button>
                 ))}
               </div>
@@ -290,8 +294,8 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
                   type="text"
                   enterKeyHint="search"
                   autoCorrect="off"
-                  aria-label="Rechercher un aliment"
-                  placeholder="Rechercher un aliment…"
+                  aria-label={T('Rechercher un aliment')}
+                  placeholder={T('Rechercher un aliment…')}
                   className="flex-1 text-base bg-transparent min-w-0 py-2.5"
                   value={query}
                   onChange={e => { setTall(true); setQuery(e.target.value); listRef.current?.scrollTo(0, 0) }}
@@ -300,10 +304,10 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
                     if (HAS_KEYBOARD && results[0]) { e.preventDefault(); open(results[0]) } else e.currentTarget.blur()
                   }}
                 />
-                {query && <button aria-label="Vider la recherche" onClick={() => setQuery('')} className="p-1 text-gray-400"><X size={17} /></button>}
+                {query && <button aria-label={T('Vider la recherche')} onClick={() => setQuery('')} className="p-1 text-gray-400"><X size={17} /></button>}
               </div>
               <button onClick={onClose} className="shrink-0 text-green-600 text-[15px] font-bold px-2 py-2.5">
-                {added.length ? `Terminé (${added.length})` : 'Fermer'}
+                {added.length ? T('Terminé ({0})', added.length) : T('Fermer')}
               </button>
             </div>
 
@@ -312,14 +316,12 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
                 <div className="flex items-center gap-2 mx-4 mt-3 pl-4 pr-1 min-h-11 rounded-xl bg-green-50 text-green-700 text-sm font-semibold" role="status">
                   <Check size={17} strokeWidth={3} className="shrink-0" />
                   <span className="flex-1 min-w-0 truncate">{last.text}</span>
-                  {last.undo && <button onClick={undoLast} className="shrink-0 min-h-10 px-3 underline underline-offset-4">Annuler</button>}
+                  {last.undo && <button onClick={undoLast} className="shrink-0 min-h-10 px-3 underline underline-offset-4">{T('Annuler')}</button>}
                 </div>
               )}
               {!searching && (habits.length > 0
-                ? <p className="section-label px-5 pt-4 pb-1">Habituels</p>
-                : <p className="text-center text-sm text-gray-400 py-12 px-6">
-                    Tape un aliment, un plat ou une marque. Ceux que tu manges souvent apparaîtront ici.
-                  </p>
+                ? <p className="section-label px-5 pt-4 pb-1">{T('Habituels')}</p>
+                : <p className="text-center text-sm text-gray-400 py-12 px-6">{T('Tape un aliment, un plat ou une marque. Ceux que tu manges souvent apparaîtront ici.')}</p>
               )}
 
               {results.map((c, i) => {
@@ -328,12 +330,10 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
                   <div key={`${keyOf(c)}|${c.calories}|${i}`} className="flex items-center border-b border-gray-100 last:border-0">
                     <button onClick={() => open(c)} className="flex-1 min-w-0 pl-5 py-3 text-left active:bg-gray-50">
                       <p className="text-[15px] leading-snug font-medium text-gray-800 line-clamp-2">{c.name}</p>
-                      <p className="text-[13px] text-gray-400">
-                        {c.quantity} {unitOf(c)} · {Math.round(calcNutrition(c, c.quantity).calories)} kcal
-                      </p>
+                      <p className="text-[13px] text-gray-400">{T('{0} {1} · {2} kcal', c.quantity, unitOf(c), Math.round(calcNutrition(c, c.quantity).calories))}</p>
                     </button>
                     <button
-                      aria-label={`Ajouter ${c.name}, ${c.quantity} ${unitOf(c)}`}
+                      aria-label={T('Ajouter {0}, {1} {2}', c.name, c.quantity, unitOf(c))}
                       onClick={() => addCandidate(c, c.quantity)}
                       className={`m-2 mr-4 w-11 h-11 shrink-0 rounded-[14px] grid place-items-center font-bold active:scale-90 transition-transform ${
                         count ? 'bg-lime text-ink' : 'bg-green-50 text-green-700'
@@ -347,12 +347,12 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
 
               {searching && (
                 <div className="p-4 space-y-3">
-                  {base === 'failed' && <p className="text-center text-sm text-gray-400">Les produits du commerce n’ont pas pu être chargés. Tes aliments restent disponibles.</p>}
+                  {base === 'failed' && <p className="text-center text-sm text-gray-400">{T('Les produits du commerce n’ont pas pu être chargés. Tes aliments restent disponibles.')}</p>}
                   {results.length === 0 && (
-                    <p className="text-center text-sm text-gray-400 py-4">{base === 'loading' ? 'Chargement des produits…' : `Aucun résultat pour « ${query.trim()} »`}</p>
+                    <p className="text-center text-sm text-gray-400 py-4">{base === 'loading' ? T('Chargement des produits…') : T('Aucun résultat pour « {0} »', query.trim())}</p>
                   )}
                   <button onClick={openManual} className="btn-secondary w-full flex items-center justify-center gap-2">
-                    <Plus size={16} /> Saisir à la main
+                    <Plus size={16} /> {T('Saisir à la main')}
                   </button>
                 </div>
               )}
@@ -367,14 +367,12 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
 
             <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
               <div className="px-6 py-6 space-y-6">
-                <p className="text-sm text-gray-400 text-center leading-relaxed">
-                  {selected.unit === 1 ? `1 ${unitOf(selected)}` : `${selected.unit} g`} : {Math.round(selected.calories)} kcal · P:{round(selected.proteins)}g G:{round(selected.carbs)}g L:{round(selected.fats)}g
-                </p>
+                <p className="text-sm text-gray-400 text-center leading-relaxed">{T('{0} : {1} kcal · P:{2}g G:{3}g L:{4}g', selected.unit === 1 ? `1 ${unitOf(selected)}` : `${selected.unit} g`, Math.round(selected.calories), round(selected.proteins), round(selected.carbs), round(selected.fats))}</p>
 
                 <div className="flex items-center justify-center gap-4">
                   <input
                     autoFocus
-                    aria-label="Quantité"
+                    aria-label={T('Quantité')}
                     onFocus={e => e.target.select()}
                     type="number"
                     inputMode="decimal"
@@ -398,8 +396,8 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
                 className="px-4 flex gap-3 border-t border-gray-100 pt-3"
                 style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
               >
-                <button onClick={() => setMode('search')} className="btn-secondary px-5">Retour</button>
-                <button onClick={() => addCandidate(selected, qty)} className="btn-primary flex-1">Ajouter</button>
+                <button onClick={() => setMode('search')} className="btn-secondary px-5">{T('Retour')}</button>
+                <button onClick={() => addCandidate(selected, qty)} className="btn-primary flex-1">{T('Ajouter')}</button>
               </div>
             </div>
           </>
@@ -408,11 +406,11 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
         {/* ── MANUAL ── */}
         {mode === 'manual' && (
           <>
-            <SheetHeader onClose={onClose} onBack={() => setMode('search')} title="Saisie manuelle" />
+            <SheetHeader onClose={onClose} onBack={() => setMode('search')} title={T('Saisie manuelle')} />
 
             <div className="overflow-y-auto overflow-x-hidden flex-1 min-h-0 px-4 py-5 space-y-5">
               <div>
-                <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Nom</label>
+                <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{T('Nom')}</label>
                 <input
                   type="text"
                   className="w-full border border-gray-200 rounded-xl px-4 py-3.5 mt-1.5 text-base"
@@ -422,15 +420,13 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-2">
-                  Valeurs pour 100g
-                </label>
+                <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-2">{T('Valeurs pour 100g')}</label>
                 <div className="grid grid-cols-2 gap-3">
                   {[
-                    { key: 'calories' as const, label: 'Calories', unit: 'kcal' },
-                    { key: 'proteins' as const, label: 'Protéines', unit: 'g' },
-                    { key: 'carbs' as const, label: 'Glucides', unit: 'g' },
-                    { key: 'fats' as const, label: 'Lipides', unit: 'g' },
+                    { key: 'calories' as const, label: T('Calories'), unit: T('kcal') },
+                    { key: 'proteins' as const, label: T('Protéines'), unit: 'g' },
+                    { key: 'carbs' as const, label: T('Glucides'), unit: 'g' },
+                    { key: 'fats' as const, label: T('Lipides'), unit: 'g' },
                   ].map(({ key, label, unit }) => (
                     <div key={key}>
                       <label className="text-xs text-gray-500">{label}</label>
@@ -450,45 +446,39 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">
-                  Type de portion
-                </label>
+                <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">{T('Type de portion')}</label>
                 <div className="flex rounded-xl border border-gray-200 overflow-hidden">
                   <button
                     type="button"
                     onClick={() => { setManualUnit('100g'); setManualQty('100') }}
                     className={`flex-1 py-3 text-sm font-medium transition-colors ${manualUnit === '100g' ? 'bg-accent text-on-accent' : 'text-gray-600 active:bg-gray-50'}`}
-                  >
-                    Pour 100g
-                  </button>
+                  >{T('Pour 100g')}</button>
                   <button
                     type="button"
                     onClick={() => { setManualUnit('portion'); setManualQty('1') }}
                     className={`flex-1 py-3 text-sm font-medium transition-colors ${manualUnit === 'portion' ? 'bg-accent text-on-accent' : 'text-gray-600 active:bg-gray-50'}`}
-                  >
-                    Par portion
-                  </button>
+                  >{T('Par portion')}</button>
                 </div>
               </div>
 
               {manualUnit === 'portion' && (
                 <div className="grid grid-cols-2 gap-3 bg-green-50 rounded-2xl p-4">
                   <div>
-                    <label className="text-xs text-gray-500">Nom de la portion</label>
+                    <label className="text-xs text-gray-500">{T('Nom de la portion')}</label>
                     <input
                       type="text"
-                      placeholder="part, tranche…"
+                      placeholder={T('part, tranche…')}
                       className="w-full border border-gray-200 rounded-xl px-3 py-3 mt-1 text-base bg-card"
                       value={portionLabel}
                       onChange={e => setPortionLabel(e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-500">Poids (g)</label>
+                    <label className="text-xs text-gray-500">{T('Poids (g)')}</label>
                     <input
                       type="number"
                       inputMode="decimal"
-                      placeholder="ex : 150"
+                      placeholder={T('ex : {0}', 150)}
                       className="w-full border border-gray-200 rounded-xl px-3 py-3 mt-1 text-base bg-card text-center"
                       value={portionWeight}
                       onChange={e => setPortionWeight(e.target.value)}
@@ -498,7 +488,7 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
               )}
 
               <div>
-                <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Quantité à ajouter</label>
+                <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{T('Quantité à ajouter')}</label>
                 <div className="flex items-center gap-3 mt-1.5">
                   <input
                     type="number"
@@ -508,7 +498,7 @@ export default function FoodSearch({ meal, onMealChange, onAdd, onClose }: Props
                     onChange={e => setManualQty(e.target.value)}
                   />
                   <span className="text-base text-gray-500">
-                    {manualUnit === 'portion' ? (portionLabel.trim() || 'portion') : 'g'}
+                    {manualUnit === 'portion' ? (portionLabel.trim() || T('portion')) : 'g'}
                   </span>
                 </div>
               </div>

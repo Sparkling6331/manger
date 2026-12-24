@@ -1,3 +1,4 @@
+import { T } from './i18n.ts'
 export interface Food {
   updatedAt?: number;
   id: number;
@@ -33,10 +34,10 @@ export interface Recipe {
 export type MealType = 'breakfast' | 'lunch' | 'snack' | 'dinner';
 
 export const MEAL_META: Record<MealType, { icon: string; label: string; tint: string }> = {
-  breakfast: { icon: '🌅', label: 'Petit-déjeuner', tint: '#ffd887' },
-  lunch: { icon: '☀️', label: 'Déjeuner', tint: '#ddfa76' },
-  snack: { icon: '🍎', label: 'Collation', tint: '#ffb79c' },
-  dinner: { icon: '🌙', label: 'Dîner', tint: '#bcb1fc' },
+  breakfast: { icon: '🌅', label: T('Petit-déjeuner'), tint: '#ffd887' },
+  lunch: { icon: '☀️', label: T('Déjeuner'), tint: '#ddfa76' },
+  snack: { icon: '🍎', label: T('Collation'), tint: '#ffb79c' },
+  dinner: { icon: '🌙', label: T('Dîner'), tint: '#bcb1fc' },
 };
 
 export const MEAL_ORDER: MealType[] = ['breakfast', 'lunch', 'snack', 'dinner'];

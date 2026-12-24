@@ -1,3 +1,4 @@
+import { T } from '../i18n.ts'
 import { useNavigate } from 'react-router-dom'
 import { Check } from 'lucide-react'
 import { startGuide, startTour, stopGuide, useGuide } from '../guide'
@@ -12,8 +13,8 @@ export default function Welcome() {
   return (
     <section className="card p-4 space-y-3">
       <div>
-        <h2 className="font-display text-xl font-extrabold text-gray-800">{running ? 'Premiers pas' : 'Bienvenue !'}</h2>
-        {!running && <p className="text-[15px] text-gray-500 mt-1">Note ce que tu manges et suis tes calories. Trois étapes suffisent pour démarrer.</p>}
+        <h2 className="font-display text-xl font-extrabold text-gray-800">{running ? T('Premiers pas') : T('Bienvenue !')}</h2>
+        {!running && <p className="text-[15px] text-gray-500 mt-1">{T('Note ce que tu manges et suis tes calories. Trois étapes suffisent pour démarrer.')}</p>}
       </div>
       <ol className="space-y-2.5">
         {steps.map((s, i) => (
@@ -22,15 +23,15 @@ export default function Welcome() {
               s.done ? 'bg-lime text-ink' : s === next ? 'border-2 border-accent text-gray-800' : 'border-2 border-gray-200'}`}>
               {s.done ? <Check size={17} strokeWidth={3} /> : i + 1}
             </span>
-            <span>{s.label}{s.done && <span className="sr-only"> (fait)</span>}</span>
+            <span>{s.label}{s.done && <span className="sr-only"> {T('(fait)')}</span>}</span>
           </li>
         ))}
       </ol>
       {!running && <>
-        <button className="btn-primary w-full" onClick={startGuide}>Me guider</button>
+        <button className="btn-primary w-full" onClick={startGuide}>{T('Me guider')}</button>
         <div className="flex gap-3">
-          <button className="btn-secondary flex-1" onClick={() => navigate('/help')}>Voir l’aide</button>
-          <button className="btn-secondary flex-1" onClick={stopGuide}>Passer</button>
+          <button className="btn-secondary flex-1" onClick={() => navigate('/help')}>{T('Voir l’aide')}</button>
+          <button className="btn-secondary flex-1" onClick={stopGuide}>{T('Passer')}</button>
         </div>
         {!steps[2].done && (
           <button
@@ -39,9 +40,7 @@ export default function Welcome() {
               navigate('/profile')
               startTour('drive')
             }}
-          >
-            J’utilise déjà Manger ailleurs
-          </button>
+          >{T('J’utilise déjà Manger ailleurs')}</button>
         )}
       </>}
     </section>

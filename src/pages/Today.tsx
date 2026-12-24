@@ -1,3 +1,4 @@
+import { T, foodName } from '../i18n.ts'
 import { useEffect, useState, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useSwipe } from '../hooks/useSwipe'
@@ -25,9 +26,9 @@ function mealForNow(): MealType {
 
 function relativeDay(date: string): string | null {
   const now = today()
-  if (date === now) return 'Aujourd’hui'
-  if (date === shiftDate(now, -1)) return 'Hier'
-  if (date === shiftDate(now, 1)) return 'Demain'
+  if (date === now) return T('Aujourd’hui')
+  if (date === shiftDate(now, -1)) return T('Hier')
+  if (date === shiftDate(now, 1)) return T('Demain')
   return null
 }
 
@@ -92,7 +93,7 @@ export default function Today() {
       { allKeys: true },
     )
     vibrate()
-    toast(meal ? `${MEAL_META[meal].label} repris` : 'Repas de la veille repris', () => db.mealEntries.bulkDelete(ids as number[]))
+    toast(meal ? T('{0} : repas repris', MEAL_META[meal].label) : T('Repas de la veille repris'), () => db.mealEntries.bulkDelete(ids as number[]))
   }
 
   async function remove(gone: MealEntry[], message: string) {
@@ -143,11 +144,11 @@ export default function Today() {
     <div className="pb-4">
       <header className="hero rounded-b-[28px] px-4 pb-6" style={{ paddingTop: 'max(14px, env(safe-area-inset-top))' }}>
         <div className="flex items-center gap-1" {...dateSwipe}>
-          <button aria-label="Jour précédent" onClick={() => navigateDate(-1)} className="p-2.5 -ml-2 rounded-xl text-white active:bg-white/10">
+          <button aria-label={T('Jour précédent')} onClick={() => navigateDate(-1)} className="p-2.5 -ml-2 rounded-xl text-white active:bg-white/10">
             <ChevronLeft size={22} />
           </button>
           <button data-guide="date" className="flex-1 min-w-0 text-left relative rounded-xl" onClick={() => dateInputRef.current?.showPicker?.()}>
-            <span className="block text-xs font-bold tracking-wide text-lime">{relative ?? 'Autre jour'}</span>
+            <span className="block text-xs font-bold tracking-wide text-lime">{relative ?? T('Autre jour')}</span>
             <h1 className="font-display text-[22px] leading-tight font-extrabold tracking-tight text-white first-letter:uppercase truncate">
               {needsAction(sync.status) ? formatDateMedium(currentDate) : formatDateLong(currentDate)}
             </h1>
@@ -162,7 +163,7 @@ export default function Today() {
             onChange={e => e.target.value && setCurrentDate(e.target.value)}
           />
           <SyncPill />
-          <button aria-label="Jour suivant" onClick={() => navigateDate(1)} className="p-2.5 -mr-2 rounded-xl text-white active:bg-white/10">
+          <button aria-label={T('Jour suivant')} onClick={() => navigateDate(1)} className="p-2.5 -mr-2 rounded-xl text-white active:bg-white/10">
             <ChevronRight size={22} />
           </button>
         </div>
@@ -173,12 +174,10 @@ export default function Today() {
 
         <div className="flex gap-3 mt-5">
           <button data-guide="add" onClick={() => openSearch(mealForNow())} className="btn-lime flex-1 flex items-center justify-center gap-2">
-            <Plus size={20} strokeWidth={2.6} /> Ajouter
+            <Plus size={20} strokeWidth={2.6} /> {T('Ajouter')}
           </button>
           {currentDate !== today() && (
-            <button onClick={() => setCurrentDate(today())} className="px-4 rounded-2xl bg-white/12 text-white text-sm font-semibold active:bg-white/20">
-              Aujourd’hui
-            </button>
+            <button onClick={() => setCurrentDate(today())} className="px-4 rounded-2xl bg-white/12 text-white text-sm font-semibold active:bg-white/20">{T('Aujourd’hui')}</button>
           )}
         </div>
       </header>
@@ -197,15 +196,15 @@ export default function Today() {
                 <span className="w-11 h-11 rounded-[14px] grid place-items-center text-xl shrink-0" style={{ background: meta.tint }} aria-hidden>{meta.icon}</span>
                 <div className="flex-1 min-w-0">
                   <h2 className="font-display text-[17px] font-bold text-gray-800 leading-tight whitespace-nowrap pl-1">{meta.label}</h2>
-                  {mealCal > 0 && <p className="text-[13px] text-gray-400 tabular-nums pl-1">{Math.round(mealCal)} kcal</p>}
+                  {mealCal > 0 && <p className="text-[13px] text-gray-400 tabular-nums pl-1">{T('{0} kcal', Math.round(mealCal))}</p>}
                 </div>
                 {canCopy && (
                   <button className="chip shrink-0 !px-2.5" onClick={() => copyFromYesterday(meal)}>
-                    <Copy size={14} /> La veille
+                    <Copy size={14} /> {T('La veille')}
                   </button>
                 )}
                 <button
-                  aria-label={`Ajouter : ${meta.label}`}
+                  aria-label={T('Ajouter : {0}', meta.label)}
                   onClick={() => openSearch(meal)}
                   className="w-11 h-11 rounded-[14px] grid place-items-center text-green-700 active:bg-green-50"
                 >
@@ -221,16 +220,16 @@ export default function Today() {
                       isOpen={swipedId === entry.id}
                       onOpen={() => setSwipedId(entry.id!)}
                       onClose={() => setSwipedId(null)}
-                      onDelete={() => remove([entry], `${entry.foodName} supprimé`)}
+                      onDelete={() => remove([entry], T('{0} supprimé', foodName(entry.foodName)))}
                     >
                       <button
                         className="flex-1 min-w-0 flex items-center gap-3 text-left"
                         onClick={() => { setSwipedId(null); openEdit(entry) }}
                       >
                         <span className="flex-1 min-w-0">
-                          <span className="block text-[15px] font-medium text-gray-800 truncate">{entry.foodName}</span>
+                          <span className="block text-[15px] font-medium text-gray-800 truncate">{foodName(entry.foodName)}</span>
                           <span className="block text-[13px] text-gray-400">
-                            {entry.quantity} {entry.portionLabel ?? (entry.baseUnit === 1 ? 'u' : 'g')}
+                            {entry.quantity} {entry.portionLabel ? T(entry.portionLabel) : entry.baseUnit === 1 ? T('u') : 'g'}
                           </span>
                         </span>
                         <span className="text-[15px] font-semibold text-gray-700 tabular-nums">{Math.round(entry.calories)}</span>
@@ -245,16 +244,14 @@ export default function Today() {
 
         {entries?.length === 0 && (yesterday ?? []).length > 0 && (
           <button onClick={() => copyFromYesterday()} className="btn-secondary w-full flex items-center justify-center gap-2">
-            <Copy size={16} /> Reprendre toute la veille
+            <Copy size={16} /> {T('Reprendre toute la veille')}
           </button>
         )}
         {(entries ?? []).length > 0 && (
           <button
-            onClick={() => remove(entries!, 'Journée effacée')}
+            onClick={() => remove(entries!, T('Journée effacée'))}
             className="w-full py-3 text-sm font-semibold text-gray-400"
-          >
-            Effacer la journée
-          </button>
+          >{T('Effacer la journée')}</button>
         )}
       </div>
 
@@ -268,8 +265,8 @@ export default function Today() {
             </div>
             <SheetHint />
             <div className="flex items-center gap-2 px-4 py-4 border-b border-gray-100">
-              <p className="flex-1 font-semibold text-gray-800 truncate">{editingEntry.foodName}</p>
-              <button aria-label="Fermer" onClick={() => setEditingEntry(null)} className="p-2 -mr-2 text-gray-400 active:bg-gray-100 rounded-xl">
+              <p className="flex-1 font-semibold text-gray-800 truncate">{foodName(editingEntry.foodName)}</p>
+              <button aria-label={T('Fermer')} onClick={() => setEditingEntry(null)} className="p-2 -mr-2 text-gray-400 active:bg-gray-100 rounded-xl">
                 <X size={20} />
               </button>
             </div>
@@ -277,7 +274,7 @@ export default function Today() {
               <div className="flex items-center justify-center gap-4">
                 <input
                   autoFocus
-                  aria-label="Quantité"
+                  aria-label={T('Quantité')}
                   onFocus={e => e.target.select()}
                   type="number"
                   inputMode="decimal"
@@ -287,7 +284,7 @@ export default function Today() {
                   onKeyDown={e => e.key === 'Enter' && handleSaveEdit()}
                 />
                 <span className="text-lg text-gray-400 font-medium shrink-0">
-                  {editingEntry.portionLabel ?? (editingEntry.baseUnit === 1 ? 'u' : 'g')}
+                  {editingEntry.portionLabel ? T(editingEntry.portionLabel) : editingEntry.baseUnit === 1 ? T('u') : 'g'}
                 </span>
               </div>
               {parseFloat(editQty) > 0 && (() => {
@@ -295,10 +292,10 @@ export default function Today() {
                 return (
                   <div className="bg-green-50 rounded-2xl p-4 grid grid-cols-4 gap-1 text-center">
                     {[
-                      { val: Math.round(editingEntry.calories * f), label: 'kcal' },
-                      { val: round(editingEntry.proteins * f), label: 'prot.' },
-                      { val: round(editingEntry.carbs * f), label: 'gluc.' },
-                      { val: round(editingEntry.fats * f), label: 'lip.' },
+                      { val: Math.round(editingEntry.calories * f), label: T('kcal') },
+                      { val: round(editingEntry.proteins * f), label: T('prot.') },
+                      { val: round(editingEntry.carbs * f), label: T('gluc.') },
+                      { val: round(editingEntry.fats * f), label: T('lip.') },
                     ].map(({ val, label }) => (
                       <div key={label}>
                         <p className="text-base font-bold text-gray-800">{val}</p>
@@ -309,7 +306,7 @@ export default function Today() {
                 )
               })()}
               <div>
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Déplacer vers</p>
+                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">{T('Déplacer vers')}</p>
                 <div className="grid grid-cols-4 gap-1.5">
                   {MEAL_ORDER.map(m => (
                     <button
@@ -329,18 +326,14 @@ export default function Today() {
                 </div>
               </div>
               <button
-                onClick={() => { remove([editingEntry], `${editingEntry.foodName} supprimé`); setEditingEntry(null) }}
+                onClick={() => { remove([editingEntry], T('{0} supprimé', foodName(editingEntry.foodName))); setEditingEntry(null) }}
                 className="w-full flex items-center justify-center gap-2 py-2 text-sm font-semibold text-red-500"
               >
-                <Trash2 size={16} /> Supprimer
+                <Trash2 size={16} /> {T('Supprimer')}
               </button>
               <div className="flex gap-3">
-                <button onClick={() => { setReplacingEntry(editingEntry); setEditingEntry(null) }} className="btn-secondary flex-1">
-                  Changer l'aliment
-                </button>
-                <button onClick={handleSaveEdit} className="btn-primary flex-1">
-                  Enregistrer
-                </button>
+                <button onClick={() => { setReplacingEntry(editingEntry); setEditingEntry(null) }} className="btn-secondary flex-1">{T('Changer l\'aliment')}</button>
+                <button onClick={handleSaveEdit} className="btn-primary flex-1">{T('Enregistrer')}</button>
               </div>
             </div>
           </div>
