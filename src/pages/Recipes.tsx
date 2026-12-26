@@ -451,7 +451,8 @@ export default function Recipes() {
         })}
       </div>
 
-      {pastingByHand && <PasteRecipe onRecipe={startPasted} onClose={() => setPastingByHand(false)} />}
+      {/* In a div: the spacing between the blocks of the page would undo the centering of the window. */}
+      {pastingByHand && <div><PasteRecipe onRecipe={startPasted} onClose={() => setPastingByHand(false)} /></div>}
 
       <ConfirmDialog
         open={deletingRecipe !== null}
