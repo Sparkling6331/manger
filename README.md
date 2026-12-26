@@ -30,6 +30,10 @@ python3 scripts/export-products.py en es de it pt
 node --experimental-strip-types scripts/build-products.mjs es products-export/es.csv.gz
 ```
 
+## Recettes de l'app Recettes
+
+L'app [Recettes](https://github.com/Sparkling6331/Recettes) copie une recette avec **Copier pour Manger**. Ici, **Recettes → Coller une recette** lit ce texte (`src/recipeImport.ts`) et remplit le formulaire, à vérifier avant d'enregistrer. Les deux apps n'échangent rien d'autre. Changer le format, c'est changer les deux dépôts (`src/mangerExport.ts` là-bas).
+
 ## Langues
 
 Français, anglais, espagnol, allemand, italien et portugais du Brésil. L'app suit la langue de l'appareil, l'anglais si elle n'y est pas ; **Profil → Langue** permet d'en choisir une autre.

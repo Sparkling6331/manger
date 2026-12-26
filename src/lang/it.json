@@ -354,5 +354,15 @@
   "Journée généreuse, demain est un nouveau jour": "Giornata generosa, domani si riparte",
   "C’est bien parti": "Ottimo inizio",
   "Prêt pour la journée ?": "Pronto per la giornata?",
-  "Ajuster la quantité": "Regola la quantità"
+  "Ajuster la quantité": "Regola la quantità",
+  "Coller une recette": "Incolla una ricetta",
+  "Dans l’app Recettes, ouvre une recette et touche « Copier pour Manger ». Puis colle le texte ici.": "Nell’app Recettes, apri una ricetta e tocca “Copier pour Manger”. Poi incolla il testo qui.",
+  "Texte copié": "Testo copiato",
+  "Ce texte n’est pas une recette copiée depuis Recettes.": "Questo testo non è una ricetta copiata da Recettes.",
+  "Continuer": "Continua",
+  "« {0} » existe déjà": "“{0}” esiste già",
+  "Pour garder les deux, annule et change le nom.": "Per tenerle entrambe, annulla e cambia il nome.",
+  "Remplacer": "Sostituisci",
+  "Reprendre une recette de l’app Recettes": "Riprendere una ricetta dall’app Recettes",
+  "Dans Recettes, ouvre une recette et touche « Copier pour Manger ». Ici, dans l’écran Recettes, touche « Coller une recette », vérifie, puis touche « Enregistrer ». Le nombre de parts est celui de la recette d’origine.": "In Recettes, apri una ricetta e tocca “Copier pour Manger”. Qui, nella schermata Ricette, tocca “Incolla una ricetta”, controllala e tocca “Salva”. Il numero di porzioni è quello della ricetta originale."
 }

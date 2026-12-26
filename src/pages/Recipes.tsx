@@ -1,13 +1,15 @@
 import { T, foodName } from '../i18n.ts'
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Plus, Trash2, ChevronLeft, Pencil } from 'lucide-react'
+import { Plus, Trash2, ChevronLeft, Pencil, ClipboardPaste } from 'lucide-react'
 import { db } from '../db'
 import { signal } from '../guide'
 import { useUnsaved } from '../update'
 import { newId } from '../sync/identity'
-import { round } from '../utils'
+import { normalize, round } from '../utils'
+import { parseRecipe, type PastedRecipe } from '../recipeImport'
 import FoodSearch from '../components/FoodSearch'
+import PasteRecipe from '../components/PasteRecipe'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import type { Recipe, RecipeIngredient } from '../types'
 
@@ -29,6 +31,9 @@ export default function Recipes() {
   const [servings, setServings] = useState('1')
   const [totalWeight, setTotalWeight] = useState('')
   const [addingIngredient, setAddingIngredient] = useState(false)
+  const [pasted, setPasted] = useState(false)
+  const [pastingByHand, setPastingByHand] = useState(false)
+  const [twin, setTwin] = useState<Recipe | null>(null)
 
   useEffect(() => signal(view === 'create' ? 'recipe-open' : 'recipe-closed'), [view])
 
@@ -47,6 +52,7 @@ export default function Recipes() {
   useUnsaved(view === 'create')
 
   function startCreate() {
+    setPasted(false)
     setEditingRecipe(null)
     setRecipeName('')
     setIngredients([])
@@ -56,7 +62,25 @@ export default function Recipes() {
     setView('create')
   }
 
+  /** Fills in the form, so that the recipe is checked before it is saved. */
+  function startPasted(recipe: PastedRecipe) {
+    startCreate()
+    setPasted(true)
+    setPastingByHand(false)
+    setRecipeName(recipe.name)
+    setServings(String(recipe.servings))
+    setIngredients(recipe.ingredients.map(ing => ({ ...ing, baseUnit: 100 })))
+  }
+
+  async function paste() {
+    let recipe = null
+    try { recipe = parseRecipe(await navigator.clipboard.readText()) } catch { /* Refused by the phone: paste by hand. */ }
+    if (recipe) startPasted(recipe)
+    else setPastingByHand(true)
+  }
+
   function startEdit(recipe: Recipe) {
+    setPasted(false)
     setEditingRecipe(recipe)
     setRecipeName(foodName(recipe.name))
     const isServings = recipe.servings !== undefined && !recipe.totalWeight
@@ -108,7 +132,16 @@ export default function Recipes() {
     setAddingIngredient(false)
   }
 
-  async function handleSave() {
+  function handleSave() {
+    // A recipe pasted again would otherwise be there twice, and the search could not tell them apart.
+    const name = normalize(recipeName.trim())
+    const same = pasted && recipes?.find(r => normalize(r.name) === name || normalize(foodName(r.name)) === name)
+    if (same) setTwin(same)
+    else save(editingRecipe)
+  }
+
+  async function save(replaced: Recipe | null) {
+    setTwin(null)
     const typed = recipeName.trim()
     // A name left as it was displayed keeps its stored form.
     const name = editingRecipe && typed === foodName(editingRecipe.name) ? editingRecipe.name : typed
@@ -160,18 +193,20 @@ export default function Recipes() {
       category: 'recipe' as const,
     }
 
-    if (editingRecipe?.id) {
-      await db.recipes.update(editingRecipe.id, recipeData)
-      const food = await db.foods.where('name').equals(editingRecipe.name).and(f => f.category === 'recipe').first()
-      if (food?.id) {
-        await db.foods.update(food.id, foodData)
+    await db.transaction('rw', db.recipes, db.foods, async () => {
+      if (replaced?.id) {
+        await db.recipes.update(replaced.id, recipeData)
+        const food = await db.foods.where('name').equals(replaced.name).and(f => f.category === 'recipe').first()
+        if (food?.id) {
+          await db.foods.update(food.id, foodData)
+        } else {
+          await db.foods.add({ id: newId(), ...foodData })
+        }
       } else {
+        await db.recipes.add(recipeData)
         await db.foods.add({ id: newId(), ...foodData })
       }
-    } else {
-      await db.recipes.add(recipeData)
-      await db.foods.add({ id: newId(), ...foodData })
-    }
+    })
 
     signal('recipe-saved')
     resetCreate()
@@ -209,7 +244,7 @@ export default function Recipes() {
           <div className="card p-4">
             <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-2">{T('Nom de la recette')}</label>
             <input
-              autoFocus
+              autoFocus={!pasted}
               type="text"
               placeholder={T('Ex : Poulet rôti aux légumes')}
               className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base outline-none focus:border-green-400 transition-colors"
@@ -333,6 +368,15 @@ export default function Recipes() {
             onClose={() => setAddingIngredient(false)}
           />
         )}
+
+        <ConfirmDialog
+          open={twin !== null}
+          title={twin ? T('« {0} » existe déjà', foodName(twin.name)) : ''}
+          message={T('Pour garder les deux, annule et change le nom.')}
+          confirmLabel={T('Remplacer')}
+          onConfirm={() => save(twin)}
+          onCancel={() => setTwin(null)}
+        />
       </div>
     )
   }
@@ -350,6 +394,11 @@ export default function Recipes() {
           {T('Nouvelle')}
         </button>
       </div>
+
+      <button onClick={paste} className="btn-secondary w-full flex items-center justify-center gap-2">
+        <ClipboardPaste size={17} />
+        {T('Coller une recette')}
+      </button>
 
       {(!recipes || recipes.length === 0) && (
         <div className="text-center py-16 text-gray-400">
@@ -401,6 +450,9 @@ export default function Recipes() {
           )
         })}
       </div>
+
+      {/* In a div: the spacing between the blocks of the page would undo the centering of the window. */}
+      {pastingByHand && <div><PasteRecipe onRecipe={startPasted} onClose={() => setPastingByHand(false)} /></div>}
 
       <ConfirmDialog
         open={deletingRecipe !== null}

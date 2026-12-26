@@ -40,6 +40,10 @@ const TOPICS: { title: string; text: string; show?: TourId }[] = [
     show: 'recipe',
   },
   {
+    title: T('Reprendre une recette de l’app Recettes'),
+    text: T('Dans Recettes, ouvre une recette et touche « Copier pour Manger ». Ici, dans l’écran Recettes, touche « Coller une recette », vérifie, puis touche « Enregistrer ». Le nombre de parts est celui de la recette d’origine.'),
+  },
+  {
     title: T('Suivre mon poids'),
     text: T('Dans Poids, touche « Peser » et note le chiffre du jour. La courbe se construit au fil des pesées.'),
     show: 'weigh',
