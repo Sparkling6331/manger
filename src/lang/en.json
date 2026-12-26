@@ -354,5 +354,15 @@
   "Journée généreuse, demain est un nouveau jour": "A generous day — tomorrow is a fresh start",
   "C’est bien parti": "Off to a great start",
   "Prêt pour la journée ?": "Ready for the day?",
-  "Ajuster la quantité": "Adjust quantity"
+  "Ajuster la quantité": "Adjust quantity",
+  "Coller une recette": "Paste a recipe",
+  "Dans l’app Recettes, ouvre une recette et touche « Copier pour Manger ». Puis colle le texte ici.": "In the Recettes app, open a recipe and tap “Copier pour Manger”. Then paste the text here.",
+  "Texte copié": "Copied text",
+  "Ce texte n’est pas une recette copiée depuis Recettes.": "This text is not a recipe copied from Recettes.",
+  "Continuer": "Continue",
+  "« {0} » existe déjà": "“{0}” already exists",
+  "Pour garder les deux, annule et change le nom.": "To keep both, cancel and change the name.",
+  "Remplacer": "Replace",
+  "Reprendre une recette de l’app Recettes": "Bring in a recipe from the Recettes app",
+  "Dans Recettes, ouvre une recette et touche « Copier pour Manger ». Ici, dans l’écran Recettes, touche « Coller une recette », vérifie, puis touche « Enregistrer ». Le nombre de parts est celui de la recette d’origine.": "In Recettes, open a recipe and tap “Copier pour Manger”. Here, on the Recipes screen, tap “Paste a recipe”, check it, then tap “Save”. The number of servings is that of the original recipe."
 }

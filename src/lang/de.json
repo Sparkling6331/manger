@@ -354,5 +354,15 @@
   "Journée généreuse, demain est un nouveau jour": "Großzügiger Tag – morgen geht es frisch weiter",
   "C’est bien parti": "Guter Start",
   "Prêt pour la journée ?": "Bereit für den Tag?",
-  "Ajuster la quantité": "Menge anpassen"
+  "Ajuster la quantité": "Menge anpassen",
+  "Coller une recette": "Ein Rezept einfügen",
+  "Dans l’app Recettes, ouvre une recette et touche « Copier pour Manger ». Puis colle le texte ici.": "Öffne in der App Recettes ein Rezept und tippe auf „Copier pour Manger“. Füg dann den Text hier ein.",
+  "Texte copié": "Kopierter Text",
+  "Ce texte n’est pas une recette copiée depuis Recettes.": "Dieser Text ist kein aus Recettes kopiertes Rezept.",
+  "Continuer": "Weiter",
+  "« {0} » existe déjà": "„{0}“ gibt es schon",
+  "Pour garder les deux, annule et change le nom.": "Um beide zu behalten, brich ab und ändere den Namen.",
+  "Remplacer": "Ersetzen",
+  "Reprendre une recette de l’app Recettes": "Ein Rezept aus der App Recettes übernehmen",
+  "Dans Recettes, ouvre une recette et touche « Copier pour Manger ». Ici, dans l’écran Recettes, touche « Coller une recette », vérifie, puis touche « Enregistrer ». Le nombre de parts est celui de la recette d’origine.": "Öffne in Recettes ein Rezept und tippe auf „Copier pour Manger“. Tippe hier unter Rezepte auf „Ein Rezept einfügen“, prüfe es und tippe auf „Speichern“. Die Anzahl der Portionen ist die des Originalrezepts."
 }
